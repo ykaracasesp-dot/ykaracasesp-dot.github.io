@@ -1,15 +1,11 @@
-# Flashcards MPA Veterinária
+# Meus aplicativos
 
-Jogo de flashcards sobre **medicação pré-anestésica** em medicina veterinária.
+Portfólio com todos os meus apps, publicado em https://ykaracasesp-dot.github.io/
 
-- **Frente:** nome do fármaco
-- **Verso:** grupo farmacológico, mecanismo, aplicações, efeitos cardiovasculares, efeitos respiratórios, metabolismo e excreção, espécies e apresentações comerciais
-- **Modo Estudar:** vire as cartas, marque "Sei" / "Rever", filtre por grupo, embaralhe
-- **Modo Perguntas:** 64 cartas de pergunta e resposta clínica (por que, qual espécie, qual antagonista, mecanismos), com explicação
-- **Modo Desafio:** rodadas de 10 questões que misturam 5 tipos: identificar o fármaco pela característica, identificar o grupo, escolher a característica correta, verdadeiro ou falso e perguntas clínicas
+- **VETANEST PRO**: calculadora de doses em anestesiologia veterinária
+- **Flashcards MPA Veterinária**: estudo de medicação pré-anestésica
+- **GestPerson**: gestão pessoal de tarefas
 
-32 fármacos (14 opioides): fenotiazínicos, butirofenonas, benzodiazepínicos, agonistas α2, opioides, anticolinérgicos, dissociativos e antagonistas.
+Para acrescentar um app, edite a lista `APPS` no fim do `index.html`.
 
-Arquivo único (`index.html`): funciona no navegador do celular e pode ser adicionado à tela inicial. Ative o GitHub Pages (Settings → Pages → branch `main`) para ter um link público.
-
-> Material de apoio ao estudo. Nomes comerciais e concentrações mudam: confira sempre a bula vigente.
+> Esta página não tem service worker nem manifest de propósito, para não interferir nos apps das subpastas.

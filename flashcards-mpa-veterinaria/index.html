@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashcards MPA Veterinária</title>
+<meta name="claude:search" content="Jogo de flashcards sobre medicação pré-anestésica em veterinária: de um lado o nome do fármaco, do outro grupo farmacológico, aplicações, efeitos cardiovasculares e respiratórios, metabolismo e excreção, espécies e apresentações comerciais. Tem fichas que viram, um baralho de perguntas e respostas e um desafio com cinco tipos de questão (identificar o fármaco, o grupo, a característica correta, verdadeiro ou falso e perguntas clínicas) com pontuação. Visual inspirado em etiquetas coloridas de seringas de anestesia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínico, preciso, calmo — material de estudo de anestesiologia veterinária.
+   IDEA: a etiqueta colorida de seringa da sala de cirurgia; cada carta é um rótulo de fármaco.
+   PICTURE: a própria carta grande, com faixa de cor do grupo, que vira para mostrar a ficha.
+   COLOUR and TYPE: branco + tinta grafite; cores por grupo (opioide azul, BZD laranja...); antagonistas listrados. Archivo.
+   LAYOUT: título modesto, abas Estudar/Desafio, filtros, carta central, controles embaixo. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0e1116);--card:light-dark(#fff,#181c23);--ink:light-dark(#12161c,#e9ecf1);--mute:light-dark(#5b6472,#9aa3b2);--line:light-dark(#dde1e7,#2a303a);--ok:#1f9d55;--bad:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:clamp(24px,4.5vw,34px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;color:var(--ink);font:600 15px Archivo,sans-serif;padding:0 14px;min-height:40px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 12px;min-height:36px;font:500 14px Archivo,sans-serif;cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+button:focus-visible{outline:3px solid #2a78d6;outline-offset:2px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute);margin:6px 0 8px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.bar b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.scene{perspective:1400px;height:min(68vh,560px);min-height:440px}
+.flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 0 var(--line),0 18px 40px -22px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}
+.back{transform:rotateY(180deg)}
+.band{background:var(--c);color:#111;padding:14px 20px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.striped{background:repeating-linear-gradient(135deg,var(--c) 0 16px,#fff 16px 28px)}
+.striped span{background:var(--c);padding:0 6px;border-radius:4px}
+.front .body{flex:1;display:grid;place-content:center;text-align:center;padding:24px}
+.name{font-size:clamp(38px,9vw,60px);font-weight:800;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+.cls{color:var(--mute);margin-top:12px;font-size:17px}
+.syr{margin:26px auto 0;width:min(320px,80%);height:30px;display:flex;align-items:center}
+.syr .bd{flex:1;height:100%;border:2px solid var(--ink);border-radius:5px 3px 3px 5px;position:relative;background:linear-gradient(90deg,var(--c) 0 58%,transparent 58%)}
+.syr .bd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 13px,var(--ink) 13px 14.5px);opacity:.25;clip-path:inset(0 0 55% 0)}
+.syr .nd{width:22%;height:2px;background:var(--ink)}
+.syr .pl{width:18px;height:22px;border:2px solid var(--ink);border-left:0;margin-left:-2px}
+.hint{color:var(--mute);font-size:14px;margin-top:22px}
+.back .body{flex:1;overflow-y:auto;padding:6px 20px 18px;overscroll-behavior:contain}
+.back h2{font-size:22px;margin:0;line-height:1.1}
+dl{margin:0}
+.row{padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+dt{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}
+dd{margin:0;font-size:15.5px}
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:14px}
+.btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Archivo,sans-serif;cursor:pointer;padding:0 14px}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.no{background:var(--card);border-color:var(--bad);color:var(--bad)}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.tools .btn{min-height:40px;font-size:14px;font-weight:500}
+.quiz .q{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.quiz .qb{padding:18px 20px}
+.qlab{font-size:13px;font-weight:700;color:var(--mute)}
+.qtxt{font-size:18px;margin:6px 0 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.opt{min-height:64px;text-align:left;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 18px Archivo,sans-serif;padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.opt i{width:10px;align-self:stretch;border-radius:4px;background:var(--c);flex:none}
+.opt.right{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad);opacity:.8}
+.qq{font-size:clamp(21px,4.6vw,27px);font-weight:700;line-height:1.25;text-wrap:balance;max-width:30ch;margin:0 auto}
+.exp{font-size:16px;margin:8px 0 0}
+.back h2{margin-top:4px}
+.qbig{font-size:30px;font-weight:800}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt.sm{font-size:15.5px;font-weight:500;min-height:52px;line-height:1.35}
+.fb{min-height:24px;margin-top:10px;font-size:15px}
+.score{display:flex;gap:12px;white-space:nowrap;font-size:14px;color:var(--mute)}
+.score b{color:var(--ink);font-size:18px}
+.end{text-align:center;padding:36px 20px}
+.end .big{font-size:56px;font-weight:800;line-height:1}
+.empty{text-align:center;color:var(--mute);padding:60px 10px}
+.note{font-size:13px;color:var(--mute);margin-top:26px;line-height:1.5}
+[hidden]{display:none!important}
+@media(max-width:600px){.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctrl .nav{order:2}.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:54px;font-size:17px}.scene{min-height:460px}}
+@media(prefers-reduced-motion:reduce){.flip,.bar b{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Medicação pré-anestésica</h1><p class="sub">Fichas, perguntas e desafio de farmacologia para anestesiologia veterinária</p></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tStudy" aria-selected="true">Estudar</button>
+    <button role="tab" id="tAsk" aria-selected="false">Perguntas</button>
+    <button role="tab" id="tQuiz" aria-selected="false">Desafio</button>
+  </div>
+</header>
+<div class="chips" id="chips"></div>
+
+<section id="study">
+  <div class="meta"><span id="pos"></span><span id="known"></span></div>
+  <div class="bar"><b id="prog"></b></div>
+  <div class="scene" id="scene"><div class="flip" id="flip" tabindex="0" role="button" aria-label="Virar carta">
+    <div class="face front" id="front"></div><div class="face back" id="back"></div>
+  </div></div>
+  <div class="empty" id="empty" hidden>Nenhuma carta neste filtro.</div>
+  <div class="ctrl">
+    <button class="btn nav" id="prev" aria-label="Anterior">←</button>
+    <button class="btn no" id="again">Rever</button>
+    <button class="btn ok" id="got">Sei</button>
+    <button class="btn nav" id="next" aria-label="Próxima">→</button>
+  </div>
+  <div class="tools">
+    <button class="btn" id="shuffle">Embaralhar</button>
+    <button class="btn" id="onlyRev">Só as que preciso rever</button>
+    <button class="btn" id="startName">Começar pela ficha</button>
+    <button class="btn" id="reset">Zerar progresso</button>
+  </div>
+</section>
+
+<section id="quiz" class="quiz" hidden></section>
+
+<p class="note">Atalhos: espaço vira a carta, ← → navegam. Conteúdo de apoio ao estudo, resumido da literatura de anestesiologia veterinária; doses não são apresentadas. Nomes comerciais e concentrações mudam com o tempo: confira sempre a bula vigente e a disponibilidade no MAPA/ANVISA antes do uso clínico.</p>
+</div>
+
+<script>
+{
+const G={
+ fen:{n:'Fenotiazínicos',c:'#e46f98'},
+ but:{n:'Butirofenonas',c:'#f2a3bd'},
+ bzd:{n:'Benzodiazepínicos',c:'#f08a24'},
+ a2:{n:'Agonistas α2',c:'#9b7be0'},
+ op:{n:'Opioides',c:'#3d8be0'},
+ ac:{n:'Anticolinérgicos',c:'#38a865'},
+ dis:{n:'Dissociativos',c:'#f2c230'},
+ ant:{n:'Antagonistas',c:'#9aa3b2'}
+};
+const F=[['g','Grupo farmacológico'],['mec','Mecanismo'],['apl','Aplicações'],['cv','Efeitos cardiovasculares'],['resp','Efeitos respiratórios'],['met','Metabolismo e excreção'],['esp','Espécies'],['com','Apresentações comerciais']];
+const D=[
+{id:'ace',n:'Acepromazina',g:'fen',cls:'Fenotiazínico (tranquilizante)',mec:'Antagonista dopaminérgico D2 central; bloqueia também receptores α1-adrenérgicos, H1 e muscarínicos.',apl:'Tranquilização e MPA; potencializa opioides e anestésicos (reduz doses de indução e de inalatório); antiemético; contenção para transporte e exame.',cv:'Hipotensão por bloqueio α1 e vasodilatação (evitar em hipovolemia/choque); efeito antiarrítmico frente a catecolaminas; queda do hematócrito por sequestro esplênico de hemácias.',resp:'Depressão mínima: a frequência pode cair, com volume corrente compensatório.',met:'Biotransformação hepática extensa; metabólitos conjugados excretados na urina. Efeito longo (4–8 h) e sem antagonista específico.',esp:'Cães, gatos e equinos (protrusão peniana e risco de parafimose/priapismo em garanhões). Boxers podem ter síncope vasovagal; cães com mutação ABCB1 (MDR1) têm sedação prolongada. Hipotermia por alteração termorregulatória.',com:'Acepran® 0,2% e 1% injetável e comprimidos (Vetnil); formulações genéricas de maleato de acepromazina 1%.'},
+{id:'clo',n:'Clorpromazina',g:'fen',cls:'Fenotiazínico (tranquilizante)',mec:'Antagonista D2 com bloqueio α1, H1 e muscarínico mais intenso que a acepromazina.',apl:'Tranquilização e MPA em pequenos animais; uso destacado como antiemético (zona quimiorreceptora do gatilho).',cv:'Hipotensão mais pronunciada que a acepromazina; taquicardia reflexa possível.',resp:'Pouca depressão respiratória em doses usuais.',met:'Hepática (oxidação e conjugação), excreção renal e biliar; duração prolongada.',esp:'Cães e gatos; pouco usada em grandes animais (excitação e ataxia em equinos).',com:'Amplictil® 5 mg/mL ampola de 5 mL e comprimidos 25 e 100 mg (uso humano); Longactil®; genéricos de cloridrato de clorpromazina.'},
+{id:'aza',n:'Azaperona',g:'but',cls:'Butirofenona (neuroléptico)',mec:'Antagonista D2 central; leve bloqueio α1.',apl:'Sedação e MPA em suínos; controle de agressividade no reagrupamento de leitões e de estresse no transporte.',cv:'Hipotensão leve por vasodilatação; pouca alteração de frequência.',resp:'Depressão respiratória mínima; pode aumentar ligeiramente a frequência.',met:'Hepática rápida; excreção principalmente renal. Ação em 5–10 min (IM) com duração de 2–6 h.',esp:'Essencialmente suínos (IM profunda atrás da orelha). Em equinos pode causar excitação.',com:'Stresnil® 40 mg/mL (Elanco).'},
+{id:'dro',n:'Droperidol',g:'but',cls:'Butirofenona (neuroléptico)',mec:'Antagonista D2 potente; bloqueio α1 leve.',apl:'Neuroleptoanalgesia associado ao fentanil; antiemético potente.',cv:'Hipotensão leve por bloqueio α1; prolongamento do intervalo QT descrito.',resp:'Sem depressão relevante isoladamente; somado ao fentanil, a depressão vem do opioide.',met:'Hepática, excreção renal de metabólitos; ação de 2–4 h.',esp:'Cães (historicamente com fentanil); pouco usado em outras espécies.',com:'Droperdal® 2,5 mg/mL (Cristália, uso humano).'},
+{id:'dia',n:'Diazepam',g:'bzd',cls:'Benzodiazepínico',mec:'Modulador alostérico positivo do receptor GABA-A: aumenta a frequência de abertura do canal de cloreto.',apl:'MPA e coindução (com cetamina ou propofol); anticonvulsivante (estado epiléptico); miorrelaxante; estimulante de apetite em gatos.',cv:'Efeitos mínimos: indicado em cardiopatas e pacientes críticos. Injeção IV rápida pode causar hipotensão e bradicardia (veículo propilenoglicol).',resp:'Depressão mínima isoladamente; potencializa a de opioides e anestésicos.',met:'Hepática (CYP) com metabólitos ativos (desmetildiazepam, oxazepam); excreção renal. Absorção IM errática e dolorosa: preferir IV lenta.',esp:'Cães, gatos, equinos (potros), ruminantes. Em animais jovens e hígidos pode causar excitação se usado sozinho. Necrose hepática idiosincrásica relatada em gatos com uso oral. Antagonista: flumazenil.',com:'Compaz® e genéricos 5 mg/mL ampola 2 mL; Valium® comprimidos 5 e 10 mg (uso humano).'},
+{id:'mid',n:'Midazolam',g:'bzd',cls:'Benzodiazepínico',mec:'Modulador positivo do GABA-A; hidrossolúvel em pH ácido e lipossolúvel em pH fisiológico (anel imidazólico).',apl:'MPA IM ou IV associado a opioides, α2 ou cetamina; coindução; sedação em pacientes críticos e geriátricos; anticonvulsivante (inclusive intranasal).',cv:'Estabilidade cardiovascular; leve queda de pressão em doses altas.',resp:'Depressão discreta, maior quando associado a opioides.',met:'Hepática (CYP3A) para α-hidroximidazolam; excreção renal. Curta duração; boa absorção IM, sem dor.',esp:'Cães, gatos, equinos, ruminantes, aves, répteis, animais selvagens. Pode causar excitação em animais jovens e hígidos. Antagonista: flumazenil.',com:'Dormonid® 5 mg/mL e 1 mg/mL; Dormire® e genéricos 5 mg/mL (uso humano).'},
+{id:'xil',n:'Xilazina',g:'a2',cls:'Agonista α2-adrenérgico',mec:'Agonista α2 (seletividade α2:α1 ≈ 160:1): reduz a liberação de noradrenalina no SNC (locus coeruleus) e na medula espinhal.',apl:'Sedação, analgesia e miorrelaxamento; MPA em ruminantes, equinos, cães e gatos; emético em gatos.',cv:'Hipertensão inicial (vasoconstrição α2B) seguida de hipotensão; bradicardia e bloqueios AV de 2º grau; débito cardíaco reduzido até ~50%; sensibiliza o miocárdio a arritmias por catecolaminas.',resp:'Depressão leve a moderada; em ovinos, hipoxemia e edema pulmonar. Em equinos, ronco por relaxamento das vias aéreas superiores.',met:'Hepática rápida; excreção renal. Outros efeitos: hiperglicemia (inibe insulina), diurese, emese, hipomotilidade gastrintestinal, timpanismo, contrações uterinas em bovinos.',esp:'Bovinos ~10 vezes mais sensíveis que equinos; suínos pouco responsivos. Evitar no terço final da gestação de ruminantes. Antagonistas: ioimbina, tolazolina, atipamezol.',com:'Rompun® 2% (Elanco); Anasedan® 2% (Ceva); Calmiun® 2% (Agener União); genéricos de cloridrato de xilazina 2%.'},
+{id:'det',n:'Detomidina',g:'a2',cls:'Agonista α2-adrenérgico',mec:'Agonista α2 (α2:α1 ≈ 260:1), mais potente e duradouro que a xilazina.',apl:'Sedação e analgesia em equinos (procedimentos em estação, cólica) e bovinos; infusão contínua em cirurgia em estação.',cv:'Hipertensão inicial mais duradoura, bradicardia e bloqueios AV; queda do débito cardíaco.',resp:'Redução da frequência; hipoxemia leve; obstrução parcial das vias aéreas superiores por relaxamento da cabeça baixa.',met:'Hepática; excreção renal. Duração de 60–120 min.',esp:'Principalmente equinos e bovinos; via oromucosa em gel para equinos.',com:'Dormiun® V 1% (Agener União); Dormosedan® 10 mg/mL e Dormosedan Gel® 7,6 mg/mL (Zoetis).'},
+{id:'rom',n:'Romifidina',g:'a2',cls:'Agonista α2-adrenérgico',mec:'Agonista α2 (α2:α1 ≈ 340:1).',apl:'Sedação de equinos para procedimentos e MPA; associação com butorfanol.',cv:'Bradicardia e bloqueios AV; hipertensão seguida de normotensão ou hipotensão leve.',resp:'Redução da frequência respiratória, geralmente sem repercussão clínica.',met:'Hepática; excreção renal. Sedação longa com menos ataxia que xilazina e detomidina.',esp:'Equinos (principal); também descrita em cães e gatos.',com:'Sedivet® 1% (Boehringer Ingelheim).'},
+{id:'med',n:'Medetomidina',g:'a2',cls:'Agonista α2-adrenérgico',mec:'Mistura racêmica; agonista α2 muito seletivo (α2:α1 ≈ 1620:1). O isômero ativo é a dexmedetomidina.',apl:'Sedação, analgesia e MPA em cães e gatos; contenção química de animais selvagens associada a cetamina.',cv:'Vasoconstrição com hipertensão inicial, bradicardia marcante, queda do débito cardíaco; mucosas pálidas.',resp:'Redução da frequência; cianose aparente por vasoconstrição periférica.',met:'Hepática (hidroxilação); excreção renal. Reversível com atipamezol.',esp:'Cães, gatos, selvagens e zoológico.',com:'Domitor® 1 mg/mL (Orion/Zoetis); disponibilidade restrita no Brasil.'},
+{id:'dex',n:'Dexmedetomidina',g:'a2',cls:'Agonista α2-adrenérgico',mec:'Enantiômero D (ativo) da medetomidina; agonista α2 altamente seletivo.',apl:'Sedação, analgesia e MPA em cães e gatos; microdoses ou infusão contínua no transoperatório; gel oromucoso para fobia a ruídos.',cv:'Hipertensão inicial, bradicardia reflexa e central, débito cardíaco reduzido; evitar em cardiopatas descompensados.',resp:'Efeito respiratório discreto; associado a opioides a depressão aumenta.',met:'Hepática (glicuronidação e CYP); excreção renal. Reversível com atipamezol.',esp:'Cães e gatos (principal); equinos em infusão; selvagens.',com:'Dexdomitor® 0,5 mg/mL e 0,1 mg/mL (Zoetis); Precedex® 100 µg/mL e genéricos (uso humano); Sileo® gel.'},
+{id:'mor',n:'Morfina',g:'op',cls:'Opioide agonista µ puro',mec:'Agonista pleno de receptores µ (e κ em menor grau): hiperpolariza neurônios nociceptivos.',apl:'MPA com analgesia potente; dor moderada a intensa; epidural (formulação sem conservante); infusão contínua.',cv:'Bradicardia vagal; liberação de histamina em bolus IV rápido causa hipotensão — preferir IM ou IV lenta.',resp:'Depressão dose-dependente (menor em cães conscientes que em humanos); ofegação em cães.',met:'Glicuronidação hepática (M3G e M6G, este ativo); excreção renal. Gatos têm glicuronidação deficiente: efeito mais longo.',esp:'Cães (vômito, defecação e miose frequentes); gatos (midríase, excitação em doses altas); equinos (excitação e íleo).',com:'Dimorf® 10 mg/mL e 1 mg/mL (Cristália); Dimorf SP® sem conservante para via espinhal; comprimidos 10 e 30 mg. Receita controlada (A1).'},
+{id:'met',n:'Metadona',g:'op',cls:'Opioide agonista µ puro',mec:'Agonista µ; antagonista NMDA e inibidor da recaptação de serotonina e noradrenalina.',apl:'MPA e analgesia para dor moderada a intensa; alternativa à morfina com menos vômito.',cv:'Bradicardia vagal; sem liberação relevante de histamina, mais estável que a morfina.',resp:'Depressão dose-dependente; ofegação em cães.',met:'Hepática (CYP); excreção renal e biliar. Em cães a meia-vida é curta (2–4 h), diferente da humana.',esp:'Cães, gatos (também via transmucosa oral), equinos.',com:'Mytedom® 10 mg/mL injetável e comprimidos 5 e 10 mg (Cristália). Receita controlada (A1).'},
+{id:'mep',n:'Meperidina',g:'op',cls:'Opioide agonista µ (petidina)',mec:'Agonista µ com efeito antimuscarínico (estrutura semelhante à atropina) e anestésico local.',apl:'MPA de curta duração e analgesia leve a moderada; menos vômito que a morfina.',cv:'Taquicardia possível (efeito vagolítico); intensa liberação de histamina por via IV — usar somente IM.',resp:'Depressão moderada, dose-dependente.',met:'Hepática para normeperidina (neurotóxica, pró-convulsivante); excreção renal. Duração curta (1–2 h).',esp:'Cães, gatos e equinos (IM). Evitar com inibidores da MAO (síndrome serotoninérgica).',com:'Dolosal® 50 mg/mL (Cristália); Dolantina® 50 mg/mL. Receita controlada (A1).'},
+{id:'fen',n:'Fentanil',g:'op',cls:'Opioide agonista µ puro',mec:'Agonista µ ~100 vezes mais potente que a morfina; muito lipossolúvel, início rápido.',apl:'Coindução, analgesia transoperatória em bolus ou infusão contínua; neuroleptoanalgesia; adesivo transdérmico pós-operatório.',cv:'Bradicardia vagal marcante (pode exigir anticolinérgico); pressão arterial preservada; sem histamina.',resp:'Depressão respiratória intensa e apneia em bolus; exige suporte ventilatório disponível.',met:'Hepática (CYP3A) para norfentanil; excreção renal. Meia-vida contexto-sensível aumenta em infusões longas.',esp:'Cães, gatos, equinos; amplamente usado em pequenos animais.',com:'Fentanest® 0,05 mg/mL (Cristália); genéricos de citrato de fentanila; Durogesic® adesivos 12–100 µg/h. Receita controlada (A1).'},
+{id:'btf',n:'Butorfanol',g:'op',cls:'Opioide agonista-antagonista',mec:'Agonista κ e antagonista ou agonista parcial µ; efeito-teto analgésico.',apl:'Sedação leve e analgesia visceral leve a moderada; associado a α2 em equinos (cólica, procedimentos em estação); antitussígeno; reverte parcialmente opioides µ.',cv:'Efeitos mínimos; leve redução de frequência.',resp:'Depressão com efeito-teto, pouco relevante clinicamente.',met:'Hepática; excreção renal. Duração analgésica curta (1–2 h em cães e gatos).',esp:'Equinos (principal), cães, gatos, aves.',com:'Torbugesic® 10 mg/mL (Zoetis); importação ou manipulação em algumas regiões.'},
+{id:'bup',n:'Buprenorfina',g:'op',cls:'Opioide agonista µ parcial',mec:'Agonista parcial µ com altíssima afinidade e dissociação lenta; antagonista κ.',apl:'MPA e analgesia para dor leve a moderada; analgesia prolongada; via transmucosa oral eficaz em gatos.',cv:'Efeitos mínimos.',resp:'Depressão com efeito-teto. Difícil de reverter com naloxona pela alta afinidade.',met:'Hepática (CYP3A4 para norbuprenorfina e glicuronidação); excreção principalmente biliar/fecal. Início lento (30–45 min), duração 6–8 h.',esp:'Gatos (principal), cães, coelhos e roedores.',com:'No Brasil: Temgesic® 0,2 mg sublingual; adesivos Restiva® (uso humano). Injetáveis veterinários (Vetergesic® 0,3 mg/mL, Simbadol® 1,8 mg/mL) no exterior.'},
+{id:'tra',n:'Tramadol',g:'op',cls:'Opioide atípico',mec:'Agonista µ fraco via metabólito O-desmetiltramadol (M1); inibe a recaptação de serotonina e noradrenalina.',apl:'Analgesia leve a moderada; MPA em associações; analgesia oral domiciliar.',cv:'Efeitos mínimos.',resp:'Depressão mínima.',met:'Hepática (CYP2D6) gerando M1; excreção renal. Cães produzem pouco M1, com eficácia questionável; gatos produzem mais.',esp:'Cães e gatos (gatos: midríase, disforia, sabor amargo oral). Reduz limiar convulsivo; risco de síndrome serotoninérgica com outros serotoninérgicos.',com:'Cronidor® 2% injetável e comprimidos (Agener União); Tramal® 50 mg/mL e cápsulas 50 mg (uso humano). Receita de controle especial.'},
+{id:'hid',n:'Hidromorfona',g:'op',cls:'Opioide agonista µ puro',mec:'Agonista pleno µ, derivado semissintético da morfina, cerca de 5 a 7 vezes mais potente.',apl:'MPA e analgesia para dor moderada a intensa; alternativa à morfina com menos liberação de histamina.',cv:'Bradicardia vagal; pouca liberação de histamina, permitindo uso IV.',resp:'Depressão dose-dependente; ofegação em cães.',met:'Glicuronidação hepática (hidromorfona-3-glicuronídeo); excreção renal. Duração de 2–4 h.',esp:'Cães e gatos (gatos: hipertermia pós-anestésica descrita); equinos.',com:'Injetável não comercializado no Brasil; no exterior, Dilaudid® 2 e 10 mg/mL. No Brasil, Jurnista® comprimidos de liberação prolongada (uso humano).'},
+{id:'oxi',n:'Oximorfona',g:'op',cls:'Opioide agonista µ puro',mec:'Agonista pleno µ, cerca de 10 vezes mais potente que a morfina.',apl:'MPA e analgesia para dor moderada a intensa; neuroleptoanalgesia com acepromazina ou BZD.',cv:'Bradicardia vagal; sem liberação relevante de histamina, boa estabilidade hemodinâmica.',resp:'Depressão dose-dependente; ofegação em cães; menos vômito que a morfina.',met:'Glicuronidação hepática; excreção renal. Duração de 2–4 h.',esp:'Cães e gatos (uso clássico na literatura norte-americana).',com:'Não comercializada no Brasil; no exterior, Opana® e Numorphan® (descontinuados em vários países).'},
+{id:'rem',n:'Remifentanil',g:'op',cls:'Opioide agonista µ puro (ultracurto)',mec:'Agonista µ com potência semelhante à do fentanil e ligação éster.',apl:'Analgesia transoperatória em infusão contínua com recuperação rápida e previsível; reduz a concentração de inalatório (CAM).',cv:'Bradicardia e hipotensão dose-dependentes; sem histamina.',resp:'Depressão respiratória intensa e apneia: exige ventilação controlada ou assistida.',met:'Hidrólise por esterases inespecíficas do sangue e tecidos, independente de fígado e rim; meia-vida contexto-sensível de 3–5 min, mesmo após infusões longas. Metabólito inativo excretado pelo rim.',esp:'Cães e gatos; útil em hepatopatas e nefropatas. Exige analgesia de transição antes do fim da infusão.',com:'Ultiva® 1, 2 e 5 mg pó liofilizado (Aspen); Remifas® e genéricos de cloridrato de remifentanila. Receita controlada (A1).'},
+{id:'suf',n:'Sufentanil',g:'op',cls:'Opioide agonista µ puro',mec:'Agonista µ muito seletivo, 5 a 10 vezes mais potente que o fentanil.',apl:'Analgesia transoperatória em bolus ou infusão contínua; coindução; via epidural.',cv:'Bradicardia vagal; boa estabilidade da pressão arterial.',resp:'Depressão respiratória intensa e apneia em bolus.',met:'Hepática (N-desalquilação e O-desmetilação); excreção renal. Duração curta, menor acúmulo que o fentanil em infusões.',esp:'Cães e gatos (principal).',com:'Fastfen® 5 e 50 µg/mL (Cristália); genéricos de citrato de sufentanila. Receita controlada (A1).'},
+{id:'alf',n:'Alfentanil',g:'op',cls:'Opioide agonista µ puro',mec:'Agonista µ com cerca de 1/4 a 1/10 da potência do fentanil e início muito rápido (baixo pKa).',apl:'Analgesia de curtíssima duração para coindução e procedimentos rápidos; infusão contínua.',cv:'Bradicardia vagal; hipotensão leve.',resp:'Depressão respiratória rápida e apneia em bolus.',met:'Hepática (CYP3A4); excreção renal. Pequeno volume de distribuição; duração de 10–15 min.',esp:'Cães e gatos.',com:'Rapifen® 0,5 mg/mL (uso humano; disponibilidade irregular no Brasil). Receita controlada (A1).'},
+{id:'nbf',n:'Nalbufina',g:'op',cls:'Opioide agonista-antagonista',mec:'Agonista κ e antagonista µ; efeito-teto analgésico e respiratório.',apl:'Analgesia leve a moderada e sedação leve; reversão parcial da depressão por agonistas µ mantendo alguma analgesia.',cv:'Efeitos mínimos.',resp:'Depressão com efeito-teto, pouco relevante clinicamente.',met:'Hepática (conjugação); excreção biliar e renal. Duração de 2–4 h.',esp:'Cães, gatos, equinos e aves.',com:'Nubain® 10 mg/mL (Cristália); genéricos de cloridrato de nalbufina. Sem retenção de receita A1.'},
+{id:'cod',n:'Codeína',g:'op',cls:'Opioide agonista µ fraco',mec:'Pró-fármaco: parte é convertida em morfina (CYP2D6); efeito próprio fraco em receptores µ.',apl:'Analgesia oral leve a moderada no pós-operatório domiciliar (geralmente com paracetamol em cães); antitussígeno.',cv:'Efeitos mínimos.',resp:'Depressão mínima; supressão da tosse.',met:'Hepática (O-desmetilação para morfina, glicuronidação); excreção renal. Em cães a conversão em morfina é baixa e a biodisponibilidade oral é pequena.',esp:'Cães. Nunca associar paracetamol em gatos (toxicidade grave).',com:'Codein® 30 mg comprimidos e 3 mg/mL solução oral (Cristália); Tylex® codeína + paracetamol (uso humano). Receita de controle especial.'},
+{id:'atr',n:'Atropina',g:'ac',cls:'Anticolinérgico (antimuscarínico)',mec:'Antagonista competitivo de receptores muscarínicos; amina terciária, atravessa a barreira hematoencefálica e a placenta.',apl:'Prevenção e tratamento de bradicardia vagal (opioides, tração visceral, cirurgia ocular); reduz secreções; intoxicação por organofosforados.',cv:'Taquicardia e taquiarritmias; maior consumo de O2 miocárdico; bradicardia paradoxal transitória em dose baixa.',resp:'Broncodilatação, aumento do espaço morto, secreções mais viscosas.',met:'Hepática parcial e excreção renal (fração inalterada). Início rápido, duração de 60–90 min.',esp:'Cães e gatos. Coelhos têm atropinesterase (efeito curto). Equinos: íleo e cólica. Ruminantes: saliva espessa sem eliminá-la, timpanismo — uso restrito.',com:'Sulfato de atropina 0,25 mg/mL e 0,5 mg/mL (genéricos de uso humano); formulações veterinárias mais concentradas para grandes animais.'},
+{id:'gli',n:'Glicopirrolato',g:'ac',cls:'Anticolinérgico (antimuscarínico)',mec:'Antagonista muscarínico de amônio quaternário: não atravessa a barreira hematoencefálica nem a placenta.',apl:'Prevenção de bradicardia e redução de secreções; preferido em cesarianas e em pacientes com risco de taquiarritmia.',cv:'Taquicardia menos intensa e menos arritmias que a atropina; início mais lento.',resp:'Antissialagogo potente e duradouro; broncodilatação.',met:'Pouco metabolizado; excreção principalmente renal na forma inalterada. Duração de 2–4 h.',esp:'Cães, gatos e equinos.',com:'Robinul-V® 0,2 mg/mL (exterior); no Brasil, disponibilidade limitada (importação ou farmácia de manipulação).'},
+{id:'cet',n:'Cetamina',g:'dis',cls:'Anestésico dissociativo',mec:'Antagonista não competitivo do receptor NMDA; ações em receptores opioides, monoaminérgicos e muscarínicos.',apl:'Contenção química e MPA IM em gatos e animais agressivos ou selvagens (com α2 ou BZD); coindução; analgesia em microdoses ou infusão (anti-hiperalgesia).',cv:'Estimulação simpática: aumento de FC, PA e débito cardíaco; depressão miocárdica direta em pacientes sem reserva de catecolaminas.',resp:'Respiração apnêustica; reflexos laríngeos parcialmente mantidos (não protegem a via aérea); broncodilatação; salivação.',met:'Cães: hepática (norcetamina ativa) e renal. Gatos: excreção renal em grande parte inalterada — cuidado em doença renal.',esp:'Gatos, cães, equinos (sempre após α2), ruminantes, selvagens, aves. Usar com miorrelaxante (rigidez muscular e convulsão se isolada).',com:'Cetamin® 10% (Syntec); Dopalen® 10% (Ceva); Vetaset® (Zoetis); Ketamin® 50 mg/mL (Cristália, uso humano). Receita de controle especial.'},
+{id:'atp',n:'Atipamezol',g:'ant',t:'a2',cls:'Antagonista α2-adrenérgico',mec:'Antagonista α2 muito seletivo (α2:α1 ≈ 8500:1).',apl:'Reversão de medetomidina e dexmedetomidina (também de xilazina) ao fim do procedimento ou em sobredose.',cv:'Recupera a frequência cardíaca; hipotensão transitória se aplicado IV rápido — preferir IM.',resp:'Normaliza a frequência respiratória.',met:'Hepática; excreção renal.',esp:'Cães e gatos (principal); selvagens; equinos em uso extrabula.',com:'Antisedan® 5 mg/mL (Zoetis/Orion); Revertor®.'},
+{id:'ioi',n:'Ioimbina',g:'ant',t:'a2',cls:'Antagonista α2-adrenérgico',mec:'Antagonista α2 de seletividade moderada (α2:α1 ≈ 40:1).',apl:'Reversão da xilazina, sobretudo em ruminantes e equinos.',cv:'Taquicardia e hipotensão transitória se IV rápida.',resp:'Reverte a depressão respiratória dos α2.',met:'Hepática; excreção renal.',esp:'Bovinos, ovinos, equinos, cervídeos, cães.',com:'Yobine® 2 mg/mL (exterior); no Brasil, farmácia de manipulação.'},
+{id:'nal',n:'Naloxona',g:'ant',t:'op',cls:'Antagonista opioide',mec:'Antagonista competitivo não seletivo de receptores µ, κ e δ.',apl:'Reversão de depressão respiratória ou sedação excessiva por opioides; reanimação de neonatos após cesariana (sublingual ou umbilical).',cv:'Reversão abrupta pode causar taquicardia, hipertensão e arritmias por dor e excitação.',resp:'Reverte a depressão respiratória dos opioides.',met:'Conjugação hepática; excreção renal. Duração curta (30–60 min): risco de renarcotização.',esp:'Todas as espécies.',com:'Narcan® 0,4 mg/mL; genéricos de cloridrato de naloxona 0,4 mg/mL (uso humano).'},
+{id:'flu',n:'Flumazenil',g:'ant',t:'bzd',cls:'Antagonista benzodiazepínico',mec:'Antagonista competitivo no sítio benzodiazepínico do receptor GABA-A.',apl:'Reversão de sedação e depressão por diazepam ou midazolam; encefalopatia hepática.',cv:'Efeitos mínimos.',resp:'Reverte a depressão associada ao benzodiazepínico.',met:'Hepática; excreção renal. Curta duração: possível ressedação.',esp:'Cães, gatos, equinos, selvagens.',com:'Lanexat® 0,1 mg/mL e genéricos (uso humano).'}
+];
+const Q=[
+['fen','Por que a acepromazina deve ser evitada em pacientes hipovolêmicos ou em choque?','O bloqueio α1 causa vasodilatação e hipotensão',['Causa bradicardia grave de origem vagal','Aumenta a pós-carga e reduz o débito cardíaco','Provoca broncoconstrição intensa'],'Sem o tônus vasoconstritor simpático, o paciente hipovolêmico perde a compensação e a pressão cai. Como não há antagonista, o efeito dura horas.'],
+['fen','Qual destes fármacos da MPA não possui antagonista específico?','Acepromazina',['Midazolam','Dexmedetomidina','Morfina'],'Midazolam é revertido com flumazenil, dexmedetomidina com atipamezol e morfina com naloxona. Os fenotiazínicos não têm antagonista.'],
+['fen','Que alteração hematológica a acepromazina provoca e deve ser lembrada ao interpretar exames?','Queda do hematócrito por sequestro esplênico de hemácias',['Policitemia por contração esplênica','Trombocitose reativa','Leucocitose por estresse'],'O relaxamento da cápsula esplênica armazena hemácias, reduzindo o hematócrito em até 20–30%.'],
+['fen','Qual efeito adverso dos fenotiazínicos preocupa em garanhões?','Protrusão peniana com risco de parafimose e priapismo',['Laminite','Íleo paralítico','Hiperglicemia'],'O bloqueio α1 relaxa o músculo retrator do pênis; a protrusão persistente pode lesar o órgão.'],
+['fen','Qual raça canina é classicamente descrita como sensível à acepromazina, com risco de síncope vasovagal?','Boxer',['Labrador','Pastor-alemão','Poodle'],'Em Boxers recomenda-se dose reduzida ou evitar. Cães com mutação ABCB1 (MDR1), como Collies, também têm sedação prolongada.'],
+['fen','Qual fenotiazínico se destaca pelo uso como antiemético na zona quimiorreceptora do gatilho?','Clorpromazina',['Azaperona','Xilazina','Morfina'],'A clorpromazina tem forte antagonismo D2 na zona do gatilho, mas causa hipotensão mais intensa que a acepromazina.'],
+['fen','Que efeito a acepromazina tem sobre arritmias induzidas por catecolaminas?','Efeito protetor (antiarrítmico)',['Aumenta muito o risco de fibrilação','Não interfere','Provoca bloqueio AV de 3º grau'],'O bloqueio α1 confere proteção contra arritmias induzidas por adrenalina, por exemplo durante anestesia com halotano.'],
+['but','Qual butirofenona é usada para sedação de suínos e controle de agressividade no reagrupamento de leitões?','Azaperona',['Droperidol','Acepromazina','Detomidina'],'A azaperona é aplicada IM profunda atrás da orelha e age em 5–10 minutos.'],
+['but','A associação de droperidol com fentanil produz que estado?','Neuroleptoanalgesia',['Anestesia dissociativa','Bloqueio neuromuscular','Anestesia geral inalatória'],'Neuroleptoanalgesia é a combinação de um neuroléptico (tranquilizante) com um opioide potente.'],
+['bzd','Por que a via IM do diazepam é desaconselhada?','O veículo propilenoglicol causa dor e absorção errática',['É inativado por enzimas musculares','Causa hipertermia maligna','Precipita em contato com o sangue'],'Por ser insolúvel em água, o diazepam vem em propilenoglicol. Prefira IV lenta ou use midazolam IM.'],
+['bzd','Por que o midazolam pode ser aplicado por via IM com boa absorção?','É hidrossolúvel em pH ácido e torna-se lipossolúvel em pH fisiológico',['Porque é um pró-fármaco ativado no músculo','Porque não atravessa membranas','Porque é formulado em propilenoglicol'],'O anel imidazólico se fecha em pH fisiológico, aumentando a lipossolubilidade e a passagem para o SNC.'],
+['bzd','Qual fármaco antagoniza os benzodiazepínicos?','Flumazenil',['Naloxona','Atipamezol','Ioimbina'],'O flumazenil compete pelo sítio benzodiazepínico do receptor GABA-A; tem curta duração e pode haver ressedação.'],
+['bzd','O que pode ocorrer ao usar benzodiazepínico isolado em cão jovem e hígido?','Excitação paradoxal ou disforia',['Apneia prolongada','Hipotensão grave','Bradicardia com bloqueio AV'],'Benzodiazepínicos sedam bem pacientes idosos ou debilitados; em jovens hígidos devem ser associados a opioide ou cetamina.'],
+['bzd','Qual benzodiazepínico gera metabólitos ativos como desmetildiazepam e oxazepam?','Diazepam',['Midazolam','Flumazenil','Zolazepam'],'Os metabólitos ativos prolongam o efeito, sobretudo em hepatopatas.'],
+['bzd','Por que os benzodiazepínicos são preferidos na MPA de cardiopatas?','Têm efeitos cardiovasculares mínimos',['Aumentam a contratilidade','Causam vasoconstrição benéfica','Reduzem a frequência cardíaca de forma protetora'],'Associados a um opioide, permitem sedação com estabilidade hemodinâmica.'],
+['bzd','Qual efeito adverso grave foi relatado em gatos com diazepam por via oral?','Necrose hepática idiossincrásica',['Insuficiência renal aguda','Cegueira cortical','Anemia hemolítica'],'Por isso o diazepam oral não é recomendado como estimulante de apetite de uso repetido em gatos.'],
+['a2','Qual é a resposta hemodinâmica inicial após um agonista α2 por via IV?','Hipertensão por vasoconstrição periférica com bradicardia reflexa',['Hipotensão com taquicardia reflexa','Taquicardia sinusal com hipertensão','Nenhuma alteração hemodinâmica'],'A ativação de receptores α2B vasculares causa vasoconstrição; o barorreflexo e a redução do tônus simpático central causam bradicardia. Depois pode haver hipotensão.'],
+['a2','Qual espécie é cerca de 10 vezes mais sensível à xilazina que os equinos?','Bovinos',['Equinos','Suínos','Cães'],'Bovinos precisam de cerca de um décimo da dose usada em equinos.'],
+['a2','Qual espécie é pouco responsiva à xilazina?','Suínos',['Bovinos','Ovinos','Gatos'],'Em suínos prefere-se azaperona, midazolam ou associações com cetamina.'],
+['a2','Qual complicação respiratória dos agonistas α2 é característica em ovinos?','Hipoxemia com edema pulmonar',['Broncoespasmo grave','Laringoespasmo','Hiperventilação'],'Ocorre por ativação de macrófagos intravasculares pulmonares e lesão da barreira alvéolo-capilar.'],
+['a2','Qual alteração glicêmica os agonistas α2 provocam?','Hiperglicemia por inibição da liberação de insulina',['Hipoglicemia por aumento de insulina','Nenhuma alteração','Hipoglicemia por glicogenólise'],'Receptores α2 nas células β pancreáticas reduzem a secreção de insulina, com glicosúria possível.'],
+['a2','Qual o efeito dos agonistas α2 sobre a produção de urina?','Diurese aumentada',['Oligúria','Anúria','Nenhum efeito'],'Ocorre por inibição do ADH e por hiperglicemia. Cuidado em obstrução uretral.'],
+['a2','Por que evitar xilazina no terço final da gestação de vacas?','Ela aumenta o tônus e as contrações uterinas, com risco de aborto',['Ela causa malformações fetais','Ela é teratogênica no início da gestação','Ela não atravessa a placenta'],'A xilazina tem efeito ocitócico em bovinos.'],
+['a2','Qual agonista α2 tem a menor seletividade α2:α1 (≈160:1)?','Xilazina',['Detomidina','Romifidina','Dexmedetomidina'],'Ordem de seletividade: xilazina (160) < detomidina (260) < romifidina (340) < medetomidina/dexmedetomidina (1620).'],
+['a2','Qual agonista α2 é associado a menos ataxia em equinos?','Romifidina',['Xilazina','Detomidina','Medetomidina'],'Por manter melhor a estação, é útil em procedimentos com o cavalo em pé.'],
+['a2','Qual agonista α2 é comercializado em gel oromucoso para fobia a ruídos em cães?','Dexmedetomidina',['Xilazina','Romifidina','Detomidina'],'Sileo® contém dexmedetomidina em dose sublingual baixa, sem sedação profunda.'],
+['a2','Qual fármaco sedativo é usado como emético em gatos?','Xilazina',['Acepromazina','Metadona','Midazolam'],'Os α2 estimulam a zona quimiorreceptora do gatilho; em gatos o vômito é frequente.'],
+['a2','Por que as mucosas ficam pálidas ou cianóticas após dexmedetomidina?','Vasoconstrição periférica com fluxo lento',['Anemia aguda','Metemoglobinemia','Choque hipovolêmico'],'A oxigenação arterial costuma estar normal: a cor reflete a vasoconstrição.'],
+['a2','Deve-se dar anticolinérgico de rotina para tratar a bradicardia inicial dos α2?','Não: a bradicardia é reflexa à hipertensão e o anticolinérgico aumenta o trabalho cardíaco',['Sim, sempre antes do α2','Sim, porque a bradicardia é vagal pura','Não, porque anticolinérgicos são contraindicados em cães'],'A taquicardia somada à vasoconstrição eleva muito a pressão e o consumo de oxigênio do miocárdio.'],
+['ant','Qual antagonista α2 é o mais seletivo?','Atipamezol',['Ioimbina','Tolazolina','Flumazenil'],'Seletividade α2:α1 do atipamezol ≈ 8500:1, contra ≈ 40:1 da ioimbina.'],
+['ant','Por que se prefere aplicar atipamezol por via IM e não IV?','A via IV rápida pode causar hipotensão e excitação abrupta',['Porque não é absorvido IV','Porque precipita no sangue','Porque é inativado no plasma'],'A reversão IM é mais suave e reduz a vasodilatação súbita.'],
+['ant','Qual o risco de reverter um opioide com naloxona?','Renarcotização (duração curta) e dor súbita com excitação',['Hipertermia maligna','Bloqueio neuromuscular','Hipoglicemia'],'A naloxona dura 30–60 min, menos que muitos opioides. Pode-se titular a dose ou usar butorfanol/nalbufina.'],
+['ant','Qual antagonista é usado principalmente para reverter xilazina em ruminantes?','Ioimbina',['Naloxona','Flumazenil','Glicopirrolato'],'A tolazolina e o atipamezol também podem ser usados.'],
+['op','Qual opioide não deve ser aplicado por via IV pela intensa liberação de histamina?','Meperidina',['Metadona','Fentanil','Butorfanol'],'A meperidina é usada IM. A morfina também libera histamina em bolus IV rápido.'],
+['op','Por que o efeito da morfina é mais prolongado em gatos?','Gatos têm deficiência de glicuronidação hepática',['Gatos têm mais receptores µ','A morfina é excretada inalterada pela bile','Gatos não metabolizam por CYP'],'A morfina é conjugada com ácido glicurônico; a via é deficiente em felinos.'],
+['op','Qual opioide também é antagonista do receptor NMDA?','Metadona',['Morfina','Fentanil','Buprenorfina'],'Além do agonismo µ, a metadona inibe NMDA e a recaptação de serotonina e noradrenalina.'],
+['op','Qual opioide é hidrolisado por esterases inespecíficas do sangue e não acumula em infusões longas?','Remifentanil',['Fentanil','Sufentanil','Morfina'],'Sua meia-vida contexto-sensível fica em 3–5 min, mesmo em hepatopatas e nefropatas.'],
+['op','Qual metabólito da meperidina é neurotóxico e pró-convulsivante?','Normeperidina',['Morfina-6-glicuronídeo','Norfentanil','O-desmetiltramadol'],'Acumula com doses repetidas e em insuficiência renal.'],
+['op','Qual opioide tem efeito semelhante ao da atropina, podendo causar taquicardia?','Meperidina',['Morfina','Fentanil','Metadona'],'A estrutura da meperidina lembra a da atropina e confere ação antimuscarínica.'],
+['op','Por que a buprenorfina é difícil de reverter com naloxona?','Tem altíssima afinidade e dissocia lentamente do receptor µ',['Porque é agonista κ puro','Porque não se liga a receptores opioides','Porque é metabolizada em naloxona'],'Doses altas e repetidas de naloxona podem ser necessárias.'],
+['op','Por qual via a buprenorfina é bem absorvida em gatos?','Transmucosa oral',['Oral deglutida','Retal','Intranasal'],'O pH salivar alcalino dos gatos (~9) favorece a forma não ionizada e a absorção.'],
+['op','Qual opioide agonista κ e antagonista µ é usado com detomidina em equinos?','Butorfanol',['Morfina','Fentanil','Meperidina'],'Produz boa sedação em estação com analgesia visceral leve a moderada.'],
+['op','Que alteração pupilar os opioides causam em gatos?','Midríase',['Miose','Anisocoria','Nenhuma'],'Em cães ocorre miose; em gatos, equinos e ruminantes, midríase.'],
+['op','Qual destes opioides tem efeito-teto analgésico?','Butorfanol',['Morfina','Fentanil','Metadona'],'Agonistas-antagonistas e agonistas parciais (butorfanol, nalbufina, buprenorfina) têm efeito-teto.'],
+['op','Por que a eficácia do tramadol é questionável em cães?','Cães produzem pouco do metabólito ativo O-desmetiltramadol (M1)',['Cães não têm receptores µ','O tramadol não é absorvido por via oral','Cães o excretam inalterado em minutos'],'Gatos produzem mais M1, por isso o tramadol é mais eficaz nessa espécie.'],
+['op','Qual a potência aproximada do fentanil em relação à morfina?','Cerca de 100 vezes maior',['Cerca de 10 vezes maior','Igual','Cerca de 1000 vezes maior'],'O sufentanil é ainda 5 a 10 vezes mais potente que o fentanil.'],
+['op','Qual opioide tem meia-vida contexto-sensível que aumenta muito em infusões prolongadas?','Fentanil',['Remifentanil','Alfentanil','Nalbufina'],'O fentanil se acumula em tecidos e a recuperação fica lenta após horas de infusão.'],
+['op','Qual associação é proibida em gatos pelo risco de toxicidade grave?','Codeína com paracetamol',['Metadona com midazolam','Butorfanol com dexmedetomidina','Buprenorfina com cetamina'],'Gatos não conjugam o paracetamol adequadamente: metemoglobinemia e lesão hepática.'],
+['op','Para qual via é indicada a formulação de morfina sem conservante?','Epidural ou espinhal',['Intramuscular','Oral','Subcutânea'],'Conservantes são neurotóxicos no espaço epidural e subaracnóideo.'],
+['op','Qual opioide da MPA causa vômito com maior frequência em cães?','Morfina',['Metadona','Butorfanol','Fentanil'],'A metadona raramente causa vômito; a morfina e a hidromorfona causam com frequência.'],
+['op','Qual agonista-antagonista pode reverter parcialmente um agonista µ mantendo alguma analgesia?','Nalbufina',['Naloxona','Flumazenil','Atipamezol'],'O butorfanol também pode ser usado com esse objetivo.'],
+['ac','Por que o glicopirrolato não atravessa a barreira hematoencefálica nem a placenta?','É um composto de amônio quaternário (ionizado)',['É muito lipossolúvel','Liga-se 100% a proteínas','É destruído no fígado na primeira passagem'],'Por isso não causa efeitos centrais nem taquicardia fetal: preferido em cesarianas.'],
+['ac','Qual anticolinérgico é preferido na cesariana?','Glicopirrolato',['Atropina','Escopolamina','Nenhum, ambos são iguais'],'Não chega ao feto, enquanto a atropina atravessa a placenta.'],
+['ac','Qual espécie pode ter atropinesterase, que encurta o efeito da atropina?','Coelhos',['Cães','Gatos','Bovinos'],'Em coelhos prefere-se o glicopirrolato.'],
+['ac','Por que a atropina é usada com cautela em equinos?','Pode causar íleo e cólica',['Causa hipertermia maligna','Causa broncoconstrição','Causa priapismo'],'A redução da motilidade intestinal é prolongada nessa espécie.'],
+['ac','O que acontece com a saliva de ruminantes após atropina?','Fica viscosa, sem cessar a produção',['Cessa completamente','Fica mais fluida e abundante','Não se altera'],'A saliva espessa aumenta o risco de obstrução das vias aéreas; por isso o uso é restrito.'],
+['ac','O que pode ocorrer logo após uma dose baixa de atropina IV?','Bradicardia paradoxal transitória',['Fibrilação ventricular','Hipotensão grave','Assistolia'],'Decorre de efeito central e em receptores pré-sinápticos antes do bloqueio periférico.'],
+['ac','Qual o efeito dos anticolinérgicos sobre o espaço morto?','Aumentam o espaço morto por broncodilatação',['Reduzem o espaço morto','Não alteram','Causam broncoconstrição'],'A broncodilatação aumenta o volume das vias aéreas que não participam das trocas.'],
+['dis','Qual é o principal mecanismo de ação da cetamina?','Antagonismo não competitivo do receptor NMDA',['Agonismo GABA-A','Agonismo α2','Antagonismo D2'],'O bloqueio NMDA explica a dissociação e o efeito anti-hiperalgésico.'],
+['dis','Por que a cetamina exige cuidado em gatos com doença renal?','Nos gatos é excretada pelo rim em grande parte inalterada',['É nefrotóxica direta','Causa hipercalemia','Precipita nos túbulos'],'Em cães, a cetamina sofre mais metabolismo hepático (norcetamina).'],
+['dis','Por que a cetamina deve ser associada a benzodiazepínico ou α2?','Para evitar rigidez muscular e convulsões',['Para aumentar a taquicardia','Para reduzir a analgesia','Para prolongar a apneia'],'A cetamina isolada causa hipertonia, movimentos espontâneos e pode baixar o limiar convulsivo.'],
+['dis','Qual padrão respiratório é típico da cetamina?','Apnêustico (pausa inspiratória)',['Cheyne-Stokes','Kussmaul','Taquipneia superficial'],'Os reflexos laríngeos ficam parcialmente mantidos, mas não protegem a via aérea.'],
+['dis','Em equinos, a cetamina deve sempre ser aplicada após:','Sedação adequada com agonista α2',['Atropina','Acepromazina isolada','Naloxona'],'Sem sedação prévia, a cetamina causa excitação e rigidez graves em cavalos.'],
+['dis','Qual o efeito cardiovascular habitual da cetamina?','Estimulação simpática com aumento de FC, PA e débito',['Bradicardia e hipotensão','Vasodilatação intensa','Bloqueio AV'],'Em pacientes sem reserva de catecolaminas, prevalece a depressão miocárdica direta.']
+].map((a,i)=>({id:'q'+i,g:a[0],q:a[1],r:a[2],x:a[3],e:a[4],isQ:1}));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('mpa.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mpa.'+k,JSON.stringify(v))}catch(e){}}};
+let filt=store.get('filt','all'),known=new Set(store.get('known',[])),review=new Set(store.get('review',[]));
+let orders={f:D.map(d=>d.id),p:Q.map(q=>q.id)},deck='f',idx=0,onlyRev=false,backFirst=false,best=store.get('best',0);
+const byId=Object.fromEntries([...D,...Q].map(d=>[d.id,d]));
+const col=d=>G[d.t||d.g].c;
+const bandHtml=(d,lab)=>`<div class="band${d.g==='ant'?' striped':''}" style="--c:${col(d)}"><span>${esc(G[d.g].n)}</span><span>${lab||(d.g==='ant'?'reversão':'')}</span></div>`;
+const list=()=>orders[deck].filter(id=>(filt==='all'||byId[id].g===filt)&&(!onlyRev||review.has(id)));
+const syr=d=>`<div class="syr" style="--c:${col(d)}" aria-hidden="true"><span class="pl"></span><span class="bd"></span><span class="nd"></span></div>`;
+const st=d=>known.has(d.id)?'✓ dominada':review.has(d.id)?'Marcada para rever':'&nbsp;';
+
+function chips(){
+ $('#chips').innerHTML=[['all',{n:'Todos',c:'var(--ink)'}],...Object.entries(G)].map(([k,g])=>`<button class="chip" data-k="${k}" aria-pressed="${filt===k}" style="--c:${g.c}"><i></i>${esc(g.n)}</button>`).join('');
+}
+function render(){
+ const L=list(),all=deck==='f'?D:Q;
+ $('#empty').hidden=!!L.length;$('#scene').hidden=!L.length;
+ if(idx>=L.length)idx=0;
+ const d=byId[L[idx]];
+ $('#known').textContent=`${all.filter(x=>known.has(x.id)).length} de ${all.length} dominadas`;
+ $('#pos').textContent=L.length?`${deck==='f'?'Carta':'Pergunta'} ${idx+1} de ${L.length}`:'';
+ $('#prog').style.width=(L.length?(idx+1)/L.length*100:0)+'%';
+ const nRev=all.filter(x=>review.has(x.id)).length;
+ $('#onlyRev').textContent=onlyRev?'Mostrar todas':`Só as que preciso rever (${nRev})`;
+ $('#startName').hidden=deck==='p';
+ $('#startName').textContent=backFirst?'Começar pelo nome':'Começar pela ficha';
+ if(!d)return;
+ if(deck==='f'){
+  $('#front').innerHTML=bandHtml(d)+`<div class="body"><div class="name">${esc(d.n)}</div><div class="cls">${st(d)}</div>${syr(d)}<div class="hint">Toque para ver a ficha</div></div>`;
+  $('#back').innerHTML=bandHtml(d)+`<div class="body"><dl>${F.map(([k,l])=>`<div class="row"><dt>${l}</dt><dd>${k==='g'?esc(d.cls):esc(d[k])}</dd></div>`).join('')}</dl><div class="hint" style="text-align:center">Toque para voltar ao nome</div></div>`;
+ }else{
+  $('#front').innerHTML=bandHtml(d,'Pergunta')+`<div class="body"><div class="qq">${esc(d.q)}</div><div class="cls">${st(d)}</div><div class="hint">Pense na resposta e toque para conferir</div></div>`;
+  $('#back').innerHTML=bandHtml(d,'Resposta')+`<div class="body"><p class="qlab" style="margin-top:14px">${esc(d.q)}</p><h2>${esc(d.r)}</h2><p class="exp">${esc(d.e)}</p><div class="hint" style="text-align:center">Toque para voltar à pergunta</div></div>`;
+ }
+ $('#flip').classList.toggle('on',deck==='f'&&backFirst);
+ $('#back .body').scrollTop=0;
+}
+function go(n){const L=list();if(!L.length)return;idx=(idx+n+L.length)%L.length;render()}
+function save(){store.set('known',[...known]);store.set('review',[...review])}
+function mark(ok){const L=list(),id=L[idx];if(!id)return;
+ if(ok){known.add(id);review.delete(id)}else{review.add(id);known.delete(id)}
+ save();if(onlyRev&&ok){render()}else go(1)}
+
+$('#flip').addEventListener('click',e=>{if(e.target.closest('.back .body')&&getSelection().toString())return;$('#flip').classList.toggle('on')});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.k;store.set('filt',filt);idx=0;chips();render();if(mode==='quiz')newGame()});
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
+$('#got').onclick=()=>mark(true);$('#again').onclick=()=>mark(false);
+$('#shuffle').onclick=()=>{orders[deck]=shuffle(orders[deck]);idx=0;render()};
+$('#onlyRev').onclick=()=>{onlyRev=!onlyRev;idx=0;render()};
+$('#startName').onclick=()=>{backFirst=!backFirst;render()};
+$('#reset').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){known.clear();review.clear();save();b.dataset.c='';b.textContent='Zerar progresso';render()}else{b.dataset.c='1';b.textContent='Toque de novo para confirmar';setTimeout(()=>{b.dataset.c='';b.textContent='Zerar progresso'},3000)}};
+document.addEventListener('keydown',e=>{if(mode==='quiz'||e.target.closest('input,textarea'))return;
+ if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key===' '&&!e.target.closest('button:not(#flip)')){e.preventDefault();$('#flip').classList.toggle('on')}});
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---- Desafio: 5 tipos de questão ---- */
+let mode='study',game=null;
+const QF=[['apl','Aplicações'],['cv','Efeitos cardiovasculares'],['resp','Efeitos respiratórios'],['met','Metabolismo e excreção'],['esp','Espécies'],['com','Apresentações comerciais'],['mec','Mecanismo']];
+const QF2=QF.filter(f=>['cv','resp','met','mec','apl'].includes(f[0]));
+const first=t=>{const m=t.match(/^.*?[.;](\s|$)/);return (m?m[0]:t).trim().replace(/[;]$/,'.')};
+function hide(t,n){return t.split(n).join('—').split(n.toLowerCase()).join('—')}
+const drugOpt=o=>({l:o.n,c:col(o)});
+function qDrug(d){const f=pick(QF);
+ const same=shuffle(D.filter(x=>x.id!==d.id&&x.g===d.g)).slice(0,2),other=shuffle(D.filter(x=>x.id!==d.id&&x.g!==d.g)).slice(0,3-same.length);
+ const os=shuffle([d,...same,...other]);
+ return{band:'Qual fármaco?',side:f[1],lab:f[0]==='com'?'Apresentação comercial':'Característica',txt:hide(d[f[0]],d.n),opts:os.map(drugOpt),ans:os.indexOf(d),rid:d.id,exp:`${d.n} — ${d.cls}.`}}
+function qGroup(d){const ks=shuffle([d.g,...shuffle(Object.keys(G).filter(k=>k!==d.g)).slice(0,3)]);
+ return{band:'Qual grupo farmacológico?',side:'Classificação',lab:'Fármaco',txt:d.n,big:1,opts:ks.map(k=>({l:G[k].n,c:G[k].c})),ans:ks.indexOf(d.g),rid:d.id,exp:`${d.n}: ${d.cls}.`}}
+const okTxt=t=>t.length>25&&!/m[íi]nim[oa]s?\b|discreto/i.test(t);
+const fieldFor=d=>{const c=QF2.filter(f=>okTxt(first(d[f[0]])));return c.length?pick(c):QF2[0]};
+function qField(d){const f=fieldFor(d),mine=first(d[f[0]]);
+ const seen=new Set([mine]),ds=[];
+ for(const x of shuffle(D.filter(x=>x.g!==d.g&&!(x.t&&x.t===d.g)))){const s=first(x[f[0]]);if(seen.has(s)||!okTxt(s))continue;seen.add(s);ds.push({l:hide(s,x.n),c:'var(--line)',sm:1});if(ds.length===3)break}
+ const os=shuffle([{l:mine,c:'var(--line)',sm:1,me:1},...ds]);
+ return{band:d.n,side:f[1],lab:'Qual alternativa está correta?',txt:`${f[1]} — ${d.n}:`,opts:os,ans:os.findIndex(o=>o.me),rid:d.id,exp:d[f[0]],tint:col(d)}}
+function qTF(d){const f=fieldFor(d),others=D.filter(x=>x.g!==d.g&&okTxt(first(x[f[0]])));
+ const tru=Math.random()<.5||!others.length,src=tru?d:pick(others);
+ return{band:'Verdadeiro ou falso?',side:f[1],lab:`${d.n} — ${f[1].toLowerCase()}`,txt:'“'+hide(first(src[f[0]]),src.n)+'”',opts:[{l:'Verdadeiro',c:'var(--ok)'},{l:'Falso',c:'var(--bad)'}],ans:tru?0:1,rid:d.id,exp:`${f[1]} de ${d.n}: ${d[f[0]]}`+(tru?'':` (A afirmação descreve ${src.n}.)`)}}
+function qAsk(q){const os=shuffle([q.r,...q.x]);
+ return{band:'Pergunta',side:G[q.g].n,lab:'Escolha a resposta',txt:q.q,opts:os.map(l=>({l,c:G[q.g].c,sm:1})),ans:os.indexOf(q.r),rid:q.id,exp:q.e}}
+function newGame(){
+ const P=D.filter(d=>filt==='all'||d.g===filt),PQ=shuffle(Q.filter(q=>filt==='all'||q.g===filt));
+ const types=shuffle(['d','d','g','f','f','t','t','a','a','a']);let qi=0;
+ game={qs:types.map(t=>{const d=pick(P);if(t==='a'&&PQ.length)return qAsk(PQ[qi++%PQ.length]);
+  return t==='g'?qGroup(d):t==='f'?qField(d):t==='t'?qTF(d):qDrug(d)}),i:0,pts:0,streak:0,top:0,done:false};
+ renderQuiz();
+}
+function renderQuiz(){
+ const q=$('#quiz');
+ if(game.i>=game.qs.length){
+  const pct=Math.round(game.pts/game.qs.length*100);if(game.pts>best){best=game.pts;store.set('best',best)}
+  q.innerHTML=`<div class="q"><div class="end"><div class="qlab">Resultado</div><div class="big">${game.pts}/${game.qs.length}</div><p>${pct>=80?'Excelente domínio da MPA.':pct>=50?'Bom caminho — revise as cartas que errou.':'Volte ao modo Estudar e tente de novo.'}</p><p class="qlab">Maior sequência: ${game.top} · Recorde: ${best}</p><button class="btn dark" id="again2">Jogar de novo</button></div></div>`;
+  $('#again2').onclick=newGame;return}
+ const Z=game.qs[game.i];game.done=false;
+ q.innerHTML=`<div class="meta"><span>Pergunta ${game.i+1} de ${game.qs.length}</span><span class="score">Acertos <b>${game.pts}</b> Sequência <b>${game.streak}</b> Recorde <b>${best}</b></span></div>
+ <div class="bar"><b style="width:${game.i/game.qs.length*100}%"></b></div>
+ <div class="q"><div class="band" style="--c:${Z.tint||'var(--line)'};${Z.tint?'':'color:var(--ink)'}"><span>${esc(Z.band)}</span><span>${esc(Z.side)}</span></div>
+ <div class="qb"><div class="qlab">${esc(Z.lab)}</div><p class="qtxt${Z.big?' qbig':''}">${esc(Z.txt)}</p>
+ <div class="opts${Z.opts.some(o=>o.sm)?' one':''}">${Z.opts.map((o,i)=>`<button class="opt${o.sm?' sm':''}" data-i="${i}" style="--c:${o.c}"><i></i>${esc(o.l)}</button>`).join('')}</div>
+ <div class="fb" id="fb" aria-live="polite"></div>
+ <button class="btn dark" id="nxt" hidden style="width:100%;margin-top:8px">Próxima</button></div></div>`;
+}
+$('#quiz').addEventListener('click',e=>{
+ if(e.target.id==='nxt'){game.i++;renderQuiz();return}
+ const b=e.target.closest('.opt');if(!b||game.done)return;
+ game.done=true;const Z=game.qs[game.i],ok=+b.dataset.i===Z.ans;
+ if(ok){game.pts++;game.streak++;game.top=Math.max(game.top,game.streak);known.add(Z.rid);review.delete(Z.rid)}else{game.streak=0;review.add(Z.rid)}
+ save();
+ document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(+o.dataset.i===Z.ans)o.classList.add('right');else if(o===b)o.classList.add('wrong')});
+ $('#fb').innerHTML=(ok?`<b style="color:var(--ok)">Correto!</b> `:`<b style="color:var(--bad)">Resposta: ${esc(Z.opts[Z.ans].l)}.</b> `)+esc(Z.exp)+(ok?'':' Adicionada às cartas para rever.');
+ $('#nxt').hidden=false;$('#nxt').textContent=game.i+1<game.qs.length?'Próxima':'Ver resultado';$('#nxt').focus();
+});
+function setMode(m){mode=m==='quiz'?'quiz':'study';$('#study').hidden=m==='quiz';$('#quiz').hidden=m!=='quiz';
+ [['tStudy','f'],['tAsk','p'],['tQuiz','quiz']].forEach(([id,k])=>$('#'+id).setAttribute('aria-selected',m===k));
+ if(m==='quiz')newGame();else{deck=m;idx=0;onlyRev=false;render()}}
+$('#tStudy').onclick=()=>setMode('f');$('#tAsk').onclick=()=>setMode('p');$('#tQuiz').onclick=()=>setMode('quiz');
+
+if(filt!=='all'&&!G[filt])filt='all';
+chips();render();
+}
+</script>
+</body>
+</html>
