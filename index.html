@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meus aplicativos</title>
-<meta name="claude:search" content="Portfólio de aplicativos web: uma vitrine com cartões para cada app, cada um com miniatura de celular nas cores do app, descrição, recursos e botões para abrir o app e ver o código. Inclui instruções para instalar os apps no celular. Parece uma estante de apps ou uma página de loja.">
-<meta name="description" content="Portfólio de aplicativos: anestesiologia veterinária, estudo com flashcards e organização pessoal.">
+<meta name="claude:search" content="Portfólio de aplicativos de anestesiologia veterinária: uma vitrine com cartões para cada app, cada um com miniatura de celular nas cores do app, descrição, recursos e botões para abrir o app e ver o código. Inclui instruções para instalar os apps no celular. Parece uma estante de apps ou uma página de loja.">
+<meta name="description" content="Aplicativos de anestesiologia veterinária: calculadora de doses e flashcards de medicação pré-anestésica.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23123b36'/%3E%3Crect x='14' y='14' width='16' height='16' rx='4' fill='%23ffd60a'/%3E%3Crect x='34' y='14' width='16' height='16' rx='4' fill='%23e8608a'/%3E%3Crect x='14' y='34' width='16' height='16' rx='4' fill='%2314b8a6'/%3E%3Crect x='34' y='34' width='16' height='16' rx='4' fill='%23fff' opacity='.35'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 /* VOICE: calmo e prático, de quem cria ferramentas para o próprio trabalho e estudo.
    IDEA: uma estante de celulares, cada um aceso com a tela do seu app.
    PICTURE: três telefones lado a lado no topo, nas cores de cada app, com interfaces desenhadas.
-   COLOUR and TYPE: verde-petróleo profundo no topo; amarelo VETANEST, rosa Flashcards, verde-água Personal Manager; Manrope + Inter.
+   COLOUR and TYPE: verde-petróleo profundo no topo; amarelo VETANEST, rosa Flashcards; Manrope + Inter.
    LAYOUT: título curto, estante de celulares, depois um cartão por app e um bloco de instalação. */
 :root{color-scheme:light dark;
   --bg:light-dark(#f6f7f5,#0c1513);--card:light-dark(#ffffff,#15211f);--ink:light-dark(#14201e,#e8efed);
@@ -32,7 +32,7 @@ a{color:inherit}
 .hero p{margin:12px 0 0;max-width:56ch;color:#b9d6d0;font-size:17px}
 .shelf{display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,3vw,40px);margin-top:clamp(28px,4vw,48px);padding-bottom:0}
 .phone{width:clamp(96px,20vw,200px);aspect-ratio:9/18;position:relative;z-index:1;transition:transform .35s ease;text-decoration:none}
-.phone:nth-child(2){transform:translateY(-18px)}
+.phone:nth-child(2):not(:last-child){transform:translateY(-18px)}
 .phone:hover,.phone:focus-visible{transform:translateY(-28px)}
 .phone svg{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
 .phone span{position:absolute;left:0;right:0;bottom:-30px;text-align:center;font:600 13px Inter,sans-serif;color:#cfe7e2}
@@ -79,7 +79,7 @@ pre{overflow-x:auto;background:var(--bg);padding:12px;border-radius:10px;font-si
 <header class="hero">
   <div class="wrap">
     <h1>Meus aplicativos</h1>
-    <p>Ferramentas que criei para o dia a dia: anestesiologia veterinária, estudo e organização pessoal. Todos funcionam direto no navegador e podem ser instalados no celular.</p>
+    <p>Ferramentas de anestesiologia veterinária para cães e gatos: cálculo de doses na rotina e estudo da medicação pré-anestésica. Funcionam direto no navegador e podem ser instaladas no celular.</p>
   </div>
   <nav class="shelf wrap" id="shelf" aria-label="Aplicativos"></nav>
   <div class="ledge"></div>
@@ -105,7 +105,7 @@ pre{overflow-x:auto;background:var(--bg);padding:12px;border-radius:10px;font-si
 </section>
 
 <footer class="wrap">
-  <p>Aplicativos de uso pessoal e de estudo. Conteúdos clínicos são material de apoio: confira sempre a bula e a literatura vigentes.</p>
+  <p>Aplicativos de apoio à rotina e ao estudo em anestesiologia veterinária. São material de apoio: confira sempre a bula e a literatura vigentes.</p>
   <details><summary>Como acrescentar um novo app a esta página</summary>
     <p>No arquivo <code>index.html</code>, copie um item da lista <code>APPS</code> (perto do fim do arquivo), troque nome, descrição, cor e links e faça o commit.</p>
   </details>
@@ -124,11 +124,6 @@ const APPS = [
     feats: ['32 fármacos', '64 perguntas clínicas', 'Modo desafio', 'Sei / Rever', 'Filtro por grupo'],
     url: 'https://ykaracasesp-dot.github.io/flashcards-mpa-veterinaria/', code: 'https://github.com/ykaracasesp-dot/ykaracasesp-dot.github.io/tree/main/flashcards-mpa-veterinaria', ui: 'cards',
     short: 'Flashcards', img: 'flashcards-mpa-veterinaria/tela-celular.jpg', icon: 'flashcards-mpa-veterinaria/icons/icon-192.png' },
-  { id: 'gest', name: 'Personal Manager', color: '#0f766e', on: '#fff', accent: '#14b8a6',
-    tag: 'Gestão pessoal de tarefas por áreas da vida, com visões, automações e assistente em português.',
-    feats: ['Tabela e kanban', 'Calendário', 'Linha do tempo', 'Automações', 'Modo foco', 'Apresentação guiada'],
-    url: 'https://ykaracasesp-dot.github.io/personal-manager/', code: 'https://github.com/ykaracasesp-dot/ykaracasesp-dot.github.io/tree/main/personal-manager', ui: 'board',
-    short: 'Personal Manager', img: 'personal-manager/tela-celular.jpg', icon: 'personal-manager/icons/icon-192.png', shot: 'personal-manager/tela-computador.jpg' },
 ];
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
