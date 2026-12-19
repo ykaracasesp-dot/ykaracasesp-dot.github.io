@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Manager — Gestão pessoal de tarefas</title>
+<meta name="claude:search" content="Personal Manager é um app de gestão pessoal de tarefas no estilo quadro de trabalho, com áreas da vida, tabela, kanban, calendário, linha do tempo, automações e painel. Inclui uma apresentação guiada que destaca cada parte da tela e um assistente que cria tarefas a partir de frases em português. Visual claro em verde-azulado, com pílulas de status coloridas.">
+<meta name="description" content="Personal Manager: quadros, kanban, calendário, painel e automações para organizar sua vida pessoal.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Personal Manager">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="32" height="32">
+      <span>Personal <b>Manager</b></span>
+    </div>
+
+    <button class="primary tour-btn" id="tourBtn">🎓 Apresentação guiada</button>
+
+    <nav class="nav-main">
+      <button class="nav-item" data-nav="today">☀️ Meu Dia</button>
+      <button class="nav-item" data-nav="dashboard">📊 Painel geral</button>
+    </nav>
+
+    <div class="nav-section">
+      <div class="nav-title">Áreas da vida <button class="icon-btn" id="addBoardBtn" title="Nova área">＋</button></div>
+      <div id="boardList"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="ghost" id="themeBtn">🌓 Tema</button>
+      <button class="ghost" id="exportBtn">⬇️ Exportar</button>
+      <label class="ghost file-label">⬆️ Importar<input type="file" id="importInput" accept="application/json" hidden></label>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <div class="title-wrap">
+        <h1 id="viewTitle" contenteditable="false">Meu Dia</h1>
+        <p id="viewSubtitle" class="muted"></p>
+      </div>
+      <div class="topbar-actions">
+        <input type="search" id="searchInput" placeholder="Buscar tarefas…">
+        <button class="primary" id="quickAddBtn">✨ Assistente</button>
+      </div>
+    </header>
+
+    <div class="toolbar" id="boardToolbar" hidden>
+      <div class="tabs" role="tablist">
+        <button class="tab" data-view="table">▦ Tabela</button>
+        <button class="tab" data-view="kanban">▤ Kanban</button>
+        <button class="tab" data-view="calendar">📅 Calendário</button>
+        <button class="tab" data-view="timeline">⏱ Linha do tempo</button>
+        <button class="tab" data-view="automations">⚡ Automações</button>
+      </div>
+      <div class="toolbar-right">
+        <select id="filterStatus"><option value="">Todos os status</option></select>
+        <select id="filterPriority"><option value="">Todas prioridades</option></select>
+        <button class="ghost" id="addGroupBtn">＋ Grupo</button>
+        <button class="ghost danger" id="deleteBoardBtn" title="Excluir área">🗑</button>
+      </div>
+    </div>
+
+    <section id="content" class="content"></section>
+  </main>
+</div>
+
+<!-- Assistente -->
+<dialog id="assistantDlg">
+  <form method="dialog" class="dlg">
+    <h2>✨ Assistente inteligente</h2>
+    <p class="muted">Escreva naturalmente, uma tarefa por linha. Ex.: <code>Pagar conta de luz amanhã !alta #casa</code>, <code>Reunião com João sexta 14h</code>, <code>Estudar inglês toda segunda</code>.</p>
+    <textarea id="assistantText" rows="5" placeholder="Digite suas tarefas…"></textarea>
+    <div class="row">
+      <label>Área: <select id="assistantBoard"></select></label>
+    </div>
+    <div id="assistantPreview" class="preview"></div>
+    <details>
+      <summary>📦 Ou gerar um plano a partir de um modelo</summary>
+      <div class="templates" id="templateList"></div>
+    </details>
+    <menu>
+      <button value="cancel" class="ghost">Cancelar</button>
+      <button id="assistantOk" class="primary" value="ok">Criar tarefas</button>
+    </menu>
+  </form>
+</dialog>
+
+<!-- Detalhe da tarefa -->
+<dialog id="taskDlg">
+  <form method="dialog" class="dlg wide" id="taskForm">
+    <input id="tTitle" class="title-input" placeholder="Título da tarefa" required>
+    <div class="grid2">
+      <label>Status <select id="tStatus"></select></label>
+      <label>Prioridade <select id="tPriority"></select></label>
+      <label>Início <input type="date" id="tStart"></label>
+      <label>Prazo <input type="date" id="tDue"></label>
+      <label>Hora <input type="time" id="tTime"></label>
+      <label>Repetir <select id="tRepeat">
+        <option value="">Não repetir</option><option value="daily">Diariamente</option>
+        <option value="weekly">Semanalmente</option><option value="monthly">Mensalmente</option>
+      </select></label>
+      <label>Grupo <select id="tGroup"></select></label>
+      <label>Etiquetas <input id="tTags" placeholder="casa, urgente"></label>
+      <label>Tempo estimado (min) <input type="number" id="tEstimate" min="0" step="5"></label>
+      <label>Custo (R$) <input type="number" id="tCost" min="0" step="0.01"></label>
+    </div>
+    <label>Notas <textarea id="tNotes" rows="3"></textarea></label>
+    <div class="subtasks">
+      <div class="row between"><b>Subtarefas</b><span id="tSubProgress" class="muted"></span></div>
+      <ul id="tSubList"></ul>
+      <div class="row"><input id="tSubNew" placeholder="Nova subtarefa e Enter"></div>
+    </div>
+    <div class="activity muted" id="tActivity"></div>
+    <menu>
+      <button type="button" class="ghost danger" id="tDelete">Excluir</button>
+      <button type="button" class="ghost" id="tDuplicate">Duplicar</button>
+      <span class="spacer"></span>
+      <button value="cancel" class="ghost" formnovalidate>Fechar</button>
+      <button value="save" class="primary">Salvar</button>
+    </menu>
+  </form>
+</dialog>
+
+<!-- Pomodoro flutuante -->
+<div class="focus-timer" id="focusTimer" hidden>
+  <div><b id="focusTask">Foco</b><span id="focusClock">25:00</span></div>
+  <button class="icon-btn" id="focusPause">⏸</button>
+  <button class="icon-btn" id="focusStop">✕</button>
+</div>
+
+<dialog id="askDlg">
+  <form method="dialog" class="dlg">
+    <p id="askMsg"></p>
+    <input id="askInput" hidden>
+    <menu><button value="cancel" class="ghost" formnovalidate>Cancelar</button><button value="ok" class="primary">OK</button></menu>
+  </form>
+</dialog>
+
+<div class="tour" id="tour" hidden>
+  <div class="tour-spot" id="tourSpot"></div>
+  <div class="tour-card" id="tourCard" role="dialog" aria-live="polite">
+    <div class="tour-step" id="tourStep"></div>
+    <h3 id="tourTitle"></h3>
+    <p id="tourText"></p>
+    <div class="tour-dots" id="tourDots"></div>
+    <div class="row between">
+      <button class="ghost" id="tourSkip">Sair</button>
+      <div class="row"><button class="ghost" id="tourPrev">‹ Voltar</button><button class="primary" id="tourNext">Próximo ›</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+<script src="tour.js"></script>
+</body>
+</html>

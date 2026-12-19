@@ -1,4 +1,10 @@
-# GestPerson
+# Personal Manager
+
+<img src="icons/icon-192.png" alt="Ícone do Personal Manager" width="96">
+
+![Personal Manager no computador: quadro Kanban](tela-computador.jpg)
+
+<img src="tela-celular.jpg" alt="Personal Manager no celular: tela Meu Dia" width="300">
 
 Gestão pessoal de tarefas inspirada em ferramentas de gestão de equipes, mas pensada para **uma pessoa**: organize as áreas da sua vida (casa, trabalho, saúde, estudos…) em quadros visuais.
 
@@ -24,7 +30,7 @@ Funciona 100% no navegador: sem cadastro e sem servidor. Os dados ficam no `loca
 
 ## Como usar
 
-Acesse a versão publicada no GitHub Pages ou abra o `index.html` no navegador.
+Acesse https://ykaracasesp-dot.github.io/personal-manager/ ou abra o `index.html` no navegador.
 
 ## Tecnologias
 

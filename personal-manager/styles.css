@@ -53,7 +53,7 @@ code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
 /* Layout */
 .app { display: grid; grid-template-columns: 250px 1fr; height: 100vh; }
 .sidebar { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 16px 12px; gap: 16px; overflow-y: auto; }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 20px; padding: 0 6px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; padding: 0 6px; white-space: nowrap; }
 .brand b { color: var(--accent); }
 .nav-main, .nav-section { display: flex; flex-direction: column; gap: 2px; }
 .nav-title { display: flex; justify-content: space-between; align-items: center; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px; }
@@ -110,8 +110,8 @@ code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
 tr:hover .row-actions { opacity: 1; }
 
 /* Kanban */
-.kanban { display: flex; gap: 14px; align-items: flex-start; min-height: 60vh; }
-.column { flex: 1 0 220px; background: var(--surface-2); border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.kanban { display: flex; gap: 14px; align-items: flex-start; min-height: 60vh; overflow-x: auto; padding-bottom: 8px; }
+.column { flex: 1 0 200px; background: var(--surface-2); border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .column.drag-over { outline: 2px dashed var(--accent); }
 .column-head { display: flex; align-items: center; gap: 8px; font-weight: 600; padding: 2px 4px 6px; }
 .column-head .dot { width: 10px; height: 10px; border-radius: 50%; }

@@ -4,7 +4,7 @@ Portfólio com todos os meus apps, publicado em https://ykaracasesp-dot.github.i
 
 - **VETANEST PRO**: calculadora de doses em anestesiologia veterinária
 - **Flashcards MPA Veterinária**: estudo de medicação pré-anestésica
-- **GestPerson**: gestão pessoal de tarefas
+- **Personal Manager** (antigo GestPerson): gestão pessoal de tarefas
 
 Para acrescentar um app, edite a lista `APPS` no fim do `index.html`.
 

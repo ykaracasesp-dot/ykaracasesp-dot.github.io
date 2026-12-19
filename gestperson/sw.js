@@ -1,8 +1,9 @@
-const CACHE = 'gestperson-v3';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'tour.js', 'icon.svg', 'manifest.json'];
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('gestperson-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
-});
+// O app mudou para ../personal-manager/. Este service worker limpa o cache antigo e se desinstala.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const ks = await caches.keys();
+  await Promise.all(ks.filter(k => k.startsWith('gestperson-')).map(k => caches.delete(k)));
+  await self.registration.unregister();
+  const cs = await self.clients.matchAll({ type: 'window' });
+  cs.forEach(c => c.navigate(c.url));
+})()));

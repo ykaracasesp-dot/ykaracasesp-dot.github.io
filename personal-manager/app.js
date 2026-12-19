@@ -1,7 +1,7 @@
-/* GestPerson — gestão pessoal de tarefas (100% no navegador, dados em localStorage) */
+/* Personal Manager — gestão pessoal de tarefas (100% no navegador, dados em localStorage) */
 'use strict';
 
-const STORAGE_KEY = 'gestperson:v1';
+const STORAGE_KEY = 'gestperson:v1'; // chave mantida do nome antigo para não perder dados salvos
 
 const STATUSES = [
   { id: 'todo',    label: 'A fazer',      color: '#94a3b8' },
@@ -763,7 +763,7 @@ $('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
 $('#themeBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; commit(); };
 $('#exportBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `gestperson-backup-${todayISO()}.json` });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `personal-manager-backup-${todayISO()}.json` });
   try { a.click(); } catch (err) { /* download bloqueado */ }
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   navigator.clipboard?.writeText(JSON.stringify(state)).then(() => toast('Backup exportado e copiado'), () => toast('Backup exportado'));

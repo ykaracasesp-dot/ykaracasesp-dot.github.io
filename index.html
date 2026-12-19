@@ -14,7 +14,7 @@
 /* VOICE: calmo e prático, de quem cria ferramentas para o próprio trabalho e estudo.
    IDEA: uma estante de celulares, cada um aceso com a tela do seu app.
    PICTURE: três telefones lado a lado no topo, nas cores de cada app, com interfaces desenhadas.
-   COLOUR and TYPE: verde-petróleo profundo no topo; amarelo VETANEST, rosa Flashcards, verde-água GestPerson; Manrope + Inter.
+   COLOUR and TYPE: verde-petróleo profundo no topo; amarelo VETANEST, rosa Flashcards, verde-água Personal Manager; Manrope + Inter.
    LAYOUT: título curto, estante de celulares, depois um cartão por app e um bloco de instalação. */
 :root{color-scheme:light dark;
   --bg:light-dark(#f6f7f5,#0c1513);--card:light-dark(#ffffff,#15211f);--ink:light-dark(#14201e,#e8efed);
@@ -41,7 +41,10 @@ a{color:inherit}
 .apps{display:grid;gap:22px;padding:clamp(36px,5vw,64px) 0}
 .app{display:grid;grid-template-columns:150px minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);align-items:start}
 .app .mini{border-radius:16px;aspect-ratio:9/16;overflow:hidden}
-.app .mini svg{width:100%;height:100%;display:block}
+.app .mini svg,.app .mini img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
+.app .mini{box-shadow:0 8px 24px rgba(0,0,0,.12);border:1px solid var(--line)}
+.app h2 .ico{width:40px;height:40px;border-radius:10px;vertical-align:-8px;margin-right:12px}
+.app .shot{display:block;width:100%;max-width:720px;border-radius:12px;border:1px solid var(--line);margin:0 0 18px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
 .app h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800}
 .app .tag{color:var(--muted);margin:6px 0 14px;font-size:16px;max-width:65ch}
 .feats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
@@ -114,15 +117,18 @@ const APPS = [
   { id: 'vetanest', name: 'VETANEST PRO', color: '#ffd60a', on: '#1a1a1a', accent: '#ff8a00',
     tag: 'Calculadora de doses para anestesiologia veterinária de cães e gatos.',
     feats: ['Doses por peso', 'Infusão contínua', 'Fluidoterapia', 'Ventilação', 'RCP', 'Funciona offline'],
-    url: 'https://ykaracasesp-dot.github.io/vetanest-pro/', code: 'https://github.com/ykaracasesp-dot/vetanest-pro', ui: 'calc' },
+    url: 'https://ykaracasesp-dot.github.io/vetanest-pro/', code: 'https://github.com/ykaracasesp-dot/ykaracasesp-dot.github.io/tree/main/vetanest-pro', ui: 'calc',
+    short: 'VETANEST', img: 'vetanest-pro/tela-celular.jpg', icon: 'vetanest-pro/icons/icon-192.png' },
   { id: 'flash', name: 'Flashcards MPA Veterinária', color: '#e8608a', on: '#fff', accent: '#f2c230',
     tag: 'Estudo de medicação pré-anestésica com cartões, perguntas clínicas e desafios.',
     feats: ['32 fármacos', '64 perguntas clínicas', 'Modo desafio', 'Sei / Rever', 'Filtro por grupo'],
-    url: 'https://ykaracasesp-dot.github.io/flashcards-mpa-veterinaria/', code: 'https://github.com/ykaracasesp-dot/flashcards-mpa-veterinaria', ui: 'cards' },
-  { id: 'gest', name: 'GestPerson', color: '#0f766e', on: '#fff', accent: '#14b8a6',
+    url: 'https://ykaracasesp-dot.github.io/flashcards-mpa-veterinaria/', code: 'https://github.com/ykaracasesp-dot/ykaracasesp-dot.github.io/tree/main/flashcards-mpa-veterinaria', ui: 'cards',
+    short: 'Flashcards', img: 'flashcards-mpa-veterinaria/tela-celular.jpg' },
+  { id: 'gest', name: 'Personal Manager', color: '#0f766e', on: '#fff', accent: '#14b8a6',
     tag: 'Gestão pessoal de tarefas por áreas da vida, com visões, automações e assistente em português.',
     feats: ['Tabela e kanban', 'Calendário', 'Linha do tempo', 'Automações', 'Modo foco', 'Apresentação guiada'],
-    url: 'https://ykaracasesp-dot.github.io/gestperson/', code: 'https://github.com/ykaracasesp-dot/gestperson', ui: 'board' },
+    url: 'https://ykaracasesp-dot.github.io/personal-manager/', code: 'https://github.com/ykaracasesp-dot/ykaracasesp-dot.github.io/tree/main/personal-manager', ui: 'board',
+    short: 'Personal Manager', img: 'personal-manager/tela-celular.jpg', icon: 'personal-manager/icons/icon-192.png', shot: 'personal-manager/tela-computador.jpg' },
 ];
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -149,21 +155,24 @@ const phone = a => `<svg viewBox="0 0 90 170" role="img" aria-label="Tela do ${e
   <rect x="3" y="3" width="84" height="164" rx="12" fill="#fafafa"/>
   <rect x="3" y="3" width="84" height="12" rx="12" fill="${a.color}"/><rect x="3" y="9" width="84" height="6" fill="${a.color}"/>
   <rect x="35" y="6" width="20" height="4" rx="2" fill="#000" opacity=".35"/>
-  <g transform="translate(0,2)">${screens[a.ui](a)}</g>
+  ${a.img ? `<clipPath id="c-${a.id}"><rect x="3" y="3" width="84" height="164" rx="12"/></clipPath>
+    <image href="${esc(a.img)}" x="3" y="3" width="84" height="164" preserveAspectRatio="xMidYMin slice" clip-path="url(#c-${a.id})"/>`
+    : `<g transform="translate(0,2)">${screens[a.ui](a)}</g>`}
   <rect x="1" y="1" width="88" height="168" rx="13.5" fill="none" stroke="#fff" stroke-opacity=".18"/></svg>`;
-const mini = a => `<svg viewBox="3 3 84 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="0" y="0" width="90" height="170" fill="#fafafa"/>
+const mini = a => a.img ? `<img src="${esc(a.img)}" alt="Tela do ${esc(a.name)}" loading="lazy">` : `<svg viewBox="3 3 84 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="0" y="0" width="90" height="170" fill="#fafafa"/>
   <rect x="3" y="3" width="84" height="12" fill="${a.color}"/><g transform="translate(0,2)">${screens[a.ui](a)}</g></svg>`;
 
 document.getElementById('shelf').innerHTML = APPS.map(a =>
-  `<a class="phone" href="#${a.id}" aria-label="${esc(a.name)}">${phone(a)}<span>${esc(a.name.split(' ')[0])}</span></a>`).join('');
+  `<a class="phone" href="#${a.id}" aria-label="${esc(a.name)}">${phone(a)}<span>${esc(a.short || a.name)}</span></a>`).join('');
 
 document.getElementById('apps').innerHTML = APPS.map(a => `
   <article class="app" id="${a.id}" style="--c:${a.color};--on:${a.on}">
     <div class="mini">${mini(a)}</div>
     <div>
-      <h2>${esc(a.name)}</h2>
+      <h2>${a.icon ? `<img class="ico" src="${esc(a.icon)}" alt="" width="40" height="40">` : ''}${esc(a.name)}</h2>
       <p class="tag">${esc(a.tag)}</p>
       <ul class="feats">${a.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      ${a.shot ? `<img class="shot" src="${esc(a.shot)}" alt="${esc(a.name)} no computador" loading="lazy">` : ''}
       <div class="btns">
         <a class="btn main" href="${esc(a.url)}">Abrir app</a>
         <a class="btn" href="${esc(a.code)}">Ver código</a>

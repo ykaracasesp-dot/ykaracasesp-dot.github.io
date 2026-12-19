@@ -1,4 +1,4 @@
-/* GestPerson — apresentação guiada e interativa */
+/* Personal Manager — apresentação guiada e interativa */
 'use strict';
 {
   const tourEl = $('#tour'), spot = $('#tourSpot'), card = $('#tourCard');
@@ -15,7 +15,7 @@
   const goNav = nav => { ui.nav = nav; ui.boardId = null; render(); };
 
   const steps = [
-    { title: 'Bem-vindo ao GestPerson 👋', text: 'Em poucos passos você vai ver como organizar a sua vida pessoal: áreas, tarefas, visões, automações e o assistente. Durante a apresentação a tela continua clicável, então experimente à vontade. Use as setas ← → do teclado ou os botões abaixo.',
+    { title: 'Bem-vindo ao Personal Manager 👋', text: 'Em poucos passos você vai ver como organizar a sua vida pessoal: áreas, tarefas, visões, automações e o assistente. Durante a apresentação a tela continua clicável, então experimente à vontade. Use as setas ← → do teclado ou os botões abaixo.',
       before: () => { closeDialogs(); goNav('today'); } },
     { target: '.today-list', title: '☀️ Meu Dia', text: 'É a sua tela inicial: tarefas atrasadas, as de hoje (por horário) e as dos próximos 7 dias. Marque a caixinha para concluir. Experimente digitar no campo “O que você precisa fazer hoje?” e apertar Enter.',
       before: () => { sidebar(false); goNav('today'); } },
