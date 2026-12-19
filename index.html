@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meus aplicativos</title>
 <meta name="claude:search" content="Portfólio de aplicativos de anestesiologia veterinária: uma vitrine com cartões para cada app, cada um com miniatura de celular nas cores do app, descrição, recursos e botões para abrir o app e ver o código. Inclui instruções para instalar os apps no celular. Parece uma estante de apps ou uma página de loja.">
-<meta name="description" content="Aplicativos de anestesiologia veterinária: calculadora de doses e flashcards de medicação pré-anestésica.">
+<meta name="description" content="Aplicativos de anestesiologia veterinária: calculadora de doses e flashcards de medicação pré-anestésica, indução e anestesia dissociativa.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23123b36'/%3E%3Crect x='14' y='14' width='16' height='16' rx='4' fill='%23ffd60a'/%3E%3Crect x='34' y='14' width='16' height='16' rx='4' fill='%23e8608a'/%3E%3Crect x='14' y='34' width='16' height='16' rx='4' fill='%2314b8a6'/%3E%3Crect x='34' y='34' width='16' height='16' rx='4' fill='%23fff' opacity='.35'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,7 +79,7 @@ pre{overflow-x:auto;background:var(--bg);padding:12px;border-radius:10px;font-si
 <header class="hero">
   <div class="wrap">
     <h1>Meus aplicativos</h1>
-    <p>Ferramentas de anestesiologia veterinária para cães e gatos: cálculo de doses na rotina e estudo da medicação pré-anestésica. Funcionam direto no navegador e podem ser instaladas no celular.</p>
+    <p>Ferramentas de anestesiologia veterinária para cães e gatos: cálculo de doses na rotina e estudo da medicação pré-anestésica, da indução e da anestesia dissociativa. Funcionam direto no navegador e podem ser instaladas no celular.</p>
   </div>
   <nav class="shelf wrap" id="shelf" aria-label="Aplicativos"></nav>
   <div class="ledge"></div>
@@ -124,6 +124,11 @@ const APPS = [
     feats: ['32 fármacos', '64 perguntas clínicas', 'Modo desafio', 'Sei / Rever', 'Filtro por grupo'],
     url: 'https://ykaracasesp-dot.github.io/flashcards-mpa-veterinaria/', code: 'https://github.com/ykaracasesp-dot/ykaracasesp-dot.github.io/tree/main/flashcards-mpa-veterinaria', ui: 'cards',
     short: 'Flashcards', img: 'flashcards-mpa-veterinaria/tela-celular.jpg', icon: 'flashcards-mpa-veterinaria/icons/icon-192.png' },
+  { id: 'indflash', name: 'Flashcards Indução & Dissociativa', color: '#0d3b45', on: '#fff', accent: '#ff5a6e',
+    tag: 'Estudo dos agentes indutores e da anestesia dissociativa com cartões que viram, desafio e lista pesquisável.',
+    feats: ['7 fármacos', '4 associações com cetamina', 'Modo desafio', 'Já sei / Ainda não sei', 'Busca'],
+    url: 'https://ykaracasesp-dot.github.io/flashcards-inducao-dissociativa/', code: 'https://github.com/ykaracasesp-dot/ykaracasesp-dot.github.io/tree/main/flashcards-inducao-dissociativa', ui: 'cards',
+    short: 'Indução', img: 'flashcards-inducao-dissociativa/tela-celular.jpg', icon: 'flashcards-inducao-dissociativa/icons/icon-192.png' },
 ];
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

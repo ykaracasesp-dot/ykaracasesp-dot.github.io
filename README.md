@@ -4,6 +4,7 @@ Portfólio dos meus apps de anestesiologia veterinária, publicado em https://yk
 
 - **VETANEST PRO**: calculadora de doses em anestesiologia veterinária
 - **Flashcards MPA Veterinária**: estudo de medicação pré-anestésica
+- **Flashcards Indução & Dissociativa**: estudo de agentes indutores e anestesia dissociativa
 
 Para acrescentar um app, edite a lista `APPS` no fim do `index.html`.
 

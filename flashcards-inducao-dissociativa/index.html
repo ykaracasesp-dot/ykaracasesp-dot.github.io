@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards Indução &amp; Dissociativa</title>
+<meta name="claude:search" content="Aplicativo de flashcards em português sobre anestesia veterinária: anestesia dissociativa (cetamina, escetamina, tiletamina-zolazepam e associações) e agentes indutores (propofol, alfaxalona, tiopental, etomidato). Uma face mostra o nome do fármaco e a outra o grupo farmacológico, aplicações, efeitos cardiovasculares e respiratórios, metabolismo e excreção, espécies e apresentações comerciais. Tem modo estudo com cartões que viram, modo desafio de múltipla escolha com pontuação e lista pesquisável. Cores inspiradas em etiquetas de seringa de anestesia.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Indução Flash">
+<meta name="theme-color" content="#0d3b45">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1518);--ink:light-dark(#10222a,#e8f0f2);--mut:light-dark(#4d626a,#9fb3ba);--band:#0d3b45;--line:light-dark(#d7e0e3,#26363c);--card:light-dark(#ffffff,#16232a);--soft:light-dark(#f1f5f6,#1b2b32);--ok:#1f9d63;--no:#d9363e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{background:var(--band);color:#fff;padding-top:22px;padding-bottom:0}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+header p{margin:0 0 18px;color:#bfe0e6;max-width:64ch}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs button{background:transparent;border:0;color:#cfe7eb;padding:12px 18px;min-height:44px;border-radius:10px 10px 0 0;font-weight:700}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding-top:20px;padding-bottom:48px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.chip{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:500}
+.chip i{width:12px;height:12px;border-radius:3px;display:block}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opts{margin:14px 0 18px;justify-content:space-between}
+.tog{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mut);min-height:44px}
+.tog input{width:20px;height:20px;accent-color:var(--band)}
+.prog{flex:1 1 220px;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mut)}
+.bar{flex:1;height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.stage{perspective:1600px;max-width:720px;margin:0 auto}
+.card{position:relative;height:clamp(420px,62vh,580px);transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.card.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgb(0 0 0 / .35);overflow:hidden;display:flex;flex-direction:column}
+.back{transform:rotateY(180deg)}
+.lab{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:#10222a;font-weight:800;font-size:15px}
+.lab span:last-child{font-weight:500;opacity:.8}
+.striped{background-image:repeating-linear-gradient(135deg,rgb(255 255 255 / .55) 0 10px,transparent 10px 22px)}
+.front .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px}
+.nm{font-size:clamp(36px,7vw,64px);line-height:1.02;font-weight:800;letter-spacing:-.02em;margin:0}
+.alt{color:var(--mut);margin-top:10px;font-size:18px}
+.hint{color:var(--mut);font-size:14px;padding:0 0 18px;text-align:center}
+.amp{width:92px;height:30px;margin:0 auto 22px;border-radius:15px;position:relative;opacity:.9}
+.amp::after{content:"";position:absolute;right:-26px;top:9px;width:30px;height:12px;border-radius:0 6px 6px 0;background:inherit;opacity:.55}
+.info{flex:1;overflow-y:auto;padding:6px 20px 20px;overscroll-behavior:contain}
+.info dl{margin:0}
+.info dt{font-weight:800;font-size:14px;margin-top:14px;display:flex;align-items:center;gap:8px}
+.info dt::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--k,#888)}
+.info dd{margin:2px 0 0;font-size:15.5px;line-height:1.5}
+.info .warn dd{background:var(--soft);border-radius:8px;padding:8px 10px}
+.info h3{margin:14px 0 0;font-size:22px;line-height:1.1}
+.ctl{max-width:720px;margin:18px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;padding:8px 12px}
+.btn.no{background:var(--no);color:#fff;border-color:var(--no)}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.dk{background:var(--band);color:#fff;border-color:var(--band)}
+.ctl2{max-width:720px;margin:10px auto 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+.ctl2 .btn{min-height:44px;font-weight:500}
+.empty{text-align:center;padding:60px 20px;border:2px dashed var(--line);border-radius:18px;max-width:720px;margin:0 auto}
+.empty h2{margin:0 0 8px}
+/* desafio */
+.quiz{max-width:720px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;margin-bottom:12px}
+.qhead span{background:var(--soft);border-radius:99px;padding:6px 14px;font-size:15px}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 40px -18px rgb(0 0 0 / .35)}
+.qbox .lab{height:auto;min-height:52px;padding:10px 20px}
+.qtext{padding:18px 20px 6px;font-size:17px}
+.qtext q{quotes:none}
+.mask{background:var(--ink);color:var(--bg);border-radius:4px;padding:0 6px;font-size:.85em}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px 20px 20px}
+.choices button{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;padding:8px 12px;text-align:left}
+.choices button:hover:not(:disabled){border-color:var(--band)}
+.choices .r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.choices .w{border-color:var(--no);background:color-mix(in srgb,var(--no) 16%,var(--bg))}
+.fb{padding:0 20px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.fb p{margin:0;font-weight:700}
+.sum{text-align:center;padding:40px 20px}
+.big{font-size:64px;font-weight:800;line-height:1}
+/* lista */
+.search{width:100%;max-width:520px;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:48px;margin-bottom:14px}
+.list details{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;overflow:hidden}
+.list summary{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:52px;cursor:pointer;font-weight:700;list-style:none}
+.list summary::-webkit-details-marker{display:none}
+.list summary i{width:14px;height:34px;border-radius:4px;flex:none}
+.list summary small{color:var(--mut);font-weight:500;margin-left:auto;text-align:right}
+.list .info{padding-top:0}
+.note{color:var(--mut);font-size:13px;max-width:720px;margin:26px auto 0;text-align:center}
+@media(max-width:560px){.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.choices{grid-template-columns:minmax(0,1fr)}.lab{font-size:14px;padding:0 14px}}
+@media(prefers-reduced-motion:reduce){.card,.bar b{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Flashcards Indução &amp; Dissociativa</h1>
+  <p>Anestesia dissociativa e agentes indutores: vire o cartão para ver grupo, aplicações, efeitos, metabolismo, espécies e apresentações.</p>
+  <nav class="tabs" role="tablist">
+   <button id="t-study" role="tab" data-m="study">Estudar</button>
+   <button id="t-quiz" role="tab" data-m="quiz">Desafio</button>
+   <button id="t-list" role="tab" data-m="list">Lista</button>
+  </nav>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap">
+  <div class="chips" id="chips" aria-label="Filtrar por grupo"></div>
+
+  <section id="v-study">
+   <div class="row opts">
+    <label class="tog"><input type="checkbox" id="only"> Só os que ainda não sei</label>
+    <label class="tog"><input type="checkbox" id="rev"> Começar pelas características</label>
+    <div class="prog"><span id="ptxt"></span><div class="bar"><b id="pbar"></b></div></div>
+   </div>
+   <div id="stage"></div>
+   <div class="ctl" id="ctl">
+    <button class="btn" id="prev">← Anterior</button>
+    <button class="btn no" id="no">Ainda não sei</button>
+    <button class="btn ok" id="yes">Já sei</button>
+    <button class="btn" id="next">Próximo →</button>
+   </div>
+   <div class="ctl2">
+    <button class="btn" id="shuf">Embaralhar</button>
+    <span id="pos"></span>
+    <button class="btn" id="reset">Zerar progresso</button>
+   </div>
+  </section>
+
+  <section id="v-quiz" class="quiz"></section>
+
+  <section id="v-list">
+   <input class="search" id="q" type="search" placeholder="Buscar fármaco, efeito, espécie ou marca…" aria-label="Buscar">
+   <div class="list" id="list"></div>
+  </section>
+
+  <p class="note">Material de estudo resumido a partir da literatura de anestesiologia veterinária. Marcas e concentrações mudam: confira a bula e o registro vigente antes de usar. Não substitui o julgamento clínico.</p>
+ </div>
+</main>
+
+<script>
+{
+const C={
+ diss:{n:'Dissociativos',c:'#ff5a6e'},
+ ind:{n:'Indutores',c:'#ffe14d'},
+ ass:{n:'Associações dissociativas',c:'#ffffff',s:2}
+};
+const F=[['g','Grupo farmacológico'],['a','Aplicações'],['cv','Efeitos cardiovasculares'],['r','Efeitos respiratórios'],['m','Metabolismo e excreção'],['e','Espécies'],['p','Apresentações comerciais'],['x','Atenção']];
+const D=[
+{id:'cetamina',n:'Cetamina',alt:'Ketamina · racêmica',c:'diss',k:['cetamina','ketamina','ketamin','norcetamina'],
+g:'Anestésico dissociativo (ciclo-hexamina, derivado da fenciclidina). Antagonista não competitivo do receptor NMDA; ação também em receptores opioides, monoaminérgicos e muscarínicos.',
+a:'Contenção química, indução e anestesia de curta duração; analgesia e prevenção da sensibilização central em doses subanestésicas (bolus ou infusão contínua). Deve ser associada a miorrelaxante (α2-agonista ou benzodiazepínico). Vias IV, IM, SC e transmucosa oral em gatos.',
+cv:'Estimulação simpática central e inibição da recaptação de catecolaminas: ↑FC, ↑PA, ↑débito cardíaco e ↑consumo de O₂ pelo miocárdio. Efeito inotrópico negativo direto aparece quando as catecolaminas estão esgotadas (choque, sepse, ICC).',
+r:'Depressão mínima em doses usuais; padrão apnêustico (pausa ao fim da inspiração). Reflexos laríngeo, faríngeo e de deglutição parcialmente mantidos, sem garantir proteção da via aérea. Broncodilatação. ↑Salivação e secreções.',
+m:'Lipossolúvel, início rápido (IV ≈ 1 min). Metabolismo hepático (CYP450, N-desmetilação) em norcetamina, metabólito ativo com 1/3 a 1/5 da potência. Excreção renal. No gato grande parte é eliminada inalterada na urina: efeito prolongado em nefropatas e obstruídos.',
+e:'Cães, gatos, equinos, ruminantes, suínos, coelhos, aves, répteis e silvestres (dardo). Uso isolado contraindicado em cães e equinos (excitação, convulsão).',
+p:'Dopalen® (Ceva) 100 mg/mL · Cetamin® (Syntec) 100 mg/mL · Vetanarcol® (König) 100 mg/mL · Ketamin® (Cristália, uso humano) 50 mg/mL. Controlada (Portaria 344/98, lista C1).',
+x:'Catalepsia, olhos abertos, nistagmo e hipertonia muscular; ↑pressão intracraniana e intraocular. Evitar em TCE, glaucoma, epilepsia, cardiomiopatia hipertrófica felina e hipertensão. Lubrificar as córneas.'},
+{id:'escetamina',n:'Escetamina',alt:'S(+)-cetamina',c:'diss',k:['escetamina','cetamina','ketamina','ketamin'],
+g:'Enantiômero S(+) da cetamina; anestésico dissociativo antagonista NMDA.',
+a:'As mesmas da cetamina racêmica em cerca de metade da dose: indução associada a benzodiazepínico ou α2, contenção e analgesia em infusão contínua.',
+cv:'Estimulação simpática semelhante à racêmica (↑FC e ↑PA), discretamente menor em doses equipotentes.',
+r:'Depressão mínima; reflexos de via aérea parcialmente mantidos; broncodilatação.',
+m:'Afinidade 3–4 vezes maior pelo receptor NMDA que o isômero R; cerca de 2 vezes mais potente que a racêmica. Metabolismo hepático mais rápido, recuperação mais curta e com menos efeitos psicomiméticos. Excreção renal.',
+e:'Uso extrabula em cães, gatos e equinos; estudos em silvestres.',
+p:'Ketamin® S+ (Cristália, uso humano) 50 mg/mL. Lista C1.',
+x:'Mesmas contraindicações da cetamina (TCE, glaucoma, CMH felina, hipertensão).'},
+{id:'tilzol',n:'Tiletamina + zolazepam',alt:'Associação comercial 1:1',c:'diss',k:['tiletamina','zolazepam','zoletil','telazol'],
+g:'Associação fixa 1:1 de dissociativo (tiletamina, tiofenciclidina mais potente e duradoura que a cetamina) com benzodiazepínico (zolazepam).',
+a:'Contenção química, indução e anestesia de curta duração (≈ 20–60 min), IM ou IV; captura de silvestres pelo pequeno volume e alta potência.',
+cv:'Taquicardia por estímulo simpático; PA variável (elevação inicial, hipotensão em doses altas). Menos depressão miocárdica que os barbitúricos.',
+r:'Depressão respiratória dose-dependente, apneia possível em doses altas IV; hipersalivação (pode exigir anticolinérgico); reflexos mantidos.',
+m:'Metabolismo hepático e excreção renal. No cão o zolazepam é eliminado antes da tiletamina: recuperação com excitação e rigidez. No gato o zolazepam persiste mais: recuperação tranquila, porém prolongada.',
+e:'Cães, gatos, suínos e silvestres (felídeos, primatas, ursos). Em equinos só após α2-agonista. Evitar em coelhos (nefrotoxicidade); relatos de efeitos neurológicos em tigres.',
+p:'Zoletil® 50 e Zoletil® 100 (Virbac): pó liofilizado + 5 mL de diluente (50 ou 100 mg/mL da associação) · Telazol® (Zoetis, EUA).',
+x:'Contraindicado em pancreatopatias, doença renal ou cardíaca grave e gestação a termo. Olhos permanecem abertos: lubrificar. Flumazenil reverte só o zolazepam.'},
+{id:'propofol',n:'Propofol',alt:'Alquilfenol',c:'ind',k:['propofol','diprivan','propovan','provive','propoflo','ketofol'],
+g:'Anestésico geral injetável (2,6-di-isopropilfenol); agonista do receptor GABA-A.',
+a:'Indução e manutenção (anestesia intravenosa total, infusão contínua); procedimentos curtos; cesariana; com cetamina como "ketofol".',
+cv:'Vasodilatação e depressão miocárdica: hipotensão dependente de dose e velocidade; FC pouco alterada.',
+r:'Apneia pós-indução comum (injetar lentamente, ter intubação e O₂); depressão respiratória.',
+m:'Depuração alta: glicuronidação hepática e extra-hepática (pulmão, rim); metabólitos inativos por via renal. Sem efeito cumulativo em cães. No gato, glicuronidação limitada: recuperação mais lenta em infusões longas e corpúsculos de Heinz com doses em dias seguidos.',
+e:'Cães, gatos, potros e equinos (TIVA), pequenos ruminantes, suínos e silvestres.',
+p:'Diprivan® 10 mg/mL · Propovan® (Cristália) 10 mg/mL · Provive® 10 mg/mL · PropoFlo® 28 (Zoetis, com conservante, EUA). Emulsão sem conservante: descartar 6 h após aberta.',
+x:'Não é analgésico. Dor leve à injeção, mioclonias.'},
+{id:'alfaxalona',n:'Alfaxalona',alt:'Neuroesteroide',c:'ind',k:['alfaxalona','alfaxan'],
+g:'Anestésico neuroesteroide em ciclodextrina; modulador do receptor GABA-A.',
+a:'Indução e manutenção (TIVA); contenção IM em gatos; exóticos (répteis, coelhos, anfíbios).',
+cv:'Hipotensão com ↑FC compensatória, dose-dependentes; boa estabilidade em doses clínicas.',
+r:'Apneia pós-indução dependente de dose e velocidade.',
+m:'Metabolismo hepático rápido; excreção renal e biliar. Pouca cumulação em cães; um pouco mais lenta em gatos.',
+e:'Cães, gatos, coelhos, répteis, anfíbios, peixes e aves.',
+p:'Alfaxan® (Jurox) 10 mg/mL · Alfaxan® Multidose (com conservantes). Verificar registro no país.',
+x:'Recuperação com tremores, mioclonias e agitação se o paciente não for pré-medicado.'},
+{id:'tiopental',n:'Tiopental',alt:'Barbitúrico de ação ultracurta',c:'ind',k:['tiopental','thiopentax','pentothal'],
+g:'Tiobarbitúrico de ação ultracurta; agonista do receptor GABA-A.',
+a:'Indução anestésica (uso hoje reduzido), anticonvulsivante, redução da pressão intracraniana.',
+cv:'Depressão miocárdica, vasodilatação e taquicardia; arritmias (bigeminismo ventricular) em cães.',
+r:'Depressão respiratória e apneia pós-indução.',
+m:'Muito lipossolúvel: o despertar ocorre por redistribuição para músculo e gordura, não por metabolismo. Metabolismo hepático lento (efeito cumulativo); excreção renal.',
+e:'Cães, gatos, equinos e ruminantes.',
+p:'Thiopentax® (Cristália) frascos de 0,5 g e 1 g de pó para solução a 2,5%.',
+x:'Solução muito alcalina (pH ≈ 10–11): extravasamento causa necrose; apenas IV. Evitar em galgos (recuperação prolongada), hepatopatas e neonatos.'},
+{id:'etomidato',n:'Etomidato',alt:'Hipnótico imidazólico',c:'ind',k:['etomidato','hypnomidate'],
+g:'Hipnótico imidazólico; agonista do receptor GABA-A.',
+a:'Indução em cardiopatas e pacientes hemodinamicamente instáveis, associado a benzodiazepínico ou opioide.',
+cv:'Alteração mínima de FC, PA e débito: o indutor de maior estabilidade cardiovascular.',
+r:'Depressão leve; apneia breve.',
+m:'Hidrólise hepática e por esterases plasmáticas; excreção renal. Recuperação rápida.',
+e:'Cães e gatos.',
+p:'Hypnomidate® (Janssen) 2 mg/mL · genéricos de uso humano 2 mg/mL.',
+x:'Supressão adrenocortical (inibe a 11β-hidroxilase) por horas após dose única; hemólise pelo propilenoglicol; mioclonias, náusea e vômito: pré-medicar com benzodiazepínico.'},
+{id:'ass-kx',n:'Cetamina + xilazina',alt:'Anestesia dissociativa clássica',c:'ass',k:['cetamina + xilazina'],
+g:'Associação de dissociativo com agonista α2.',
+a:'Contenção e anestesia de curta duração (orquiectomia, suturas, curativos) em gatos, ruminantes, roedores e silvestres; indução de equinos (xilazina IV e, após sedação, cetamina IV). O α2 contrapõe a hipertonia e a excitação da cetamina.',
+cv:'Predominam os efeitos α2: bradicardia, bloqueio AV, ↓débito; a cetamina atenua parte da bradicardia. Arritmias possíveis.',
+r:'Depressão maior que a dos fármacos isolados; hipoxemia em ruminantes; vômito em gatos (xilazina).',
+m:'Ambos hepáticos e renais; no gato a cetamina sai inalterada na urina: recuperação longa em nefropatas.',
+e:'Equinos, bovinos, ovinos, caprinos, gatos, roedores e silvestres; cães com cautela.',
+p:'Mistura na mesma seringa de cetamina 10% (Dopalen®, Cetamin®) com xilazina 2% (Rompun®, Anasedan®).',
+x:'Reverter o α2 só após a cetamina se dissipar. No equino, cetamina apenas após sedação profunda pelo α2.'},
+{id:'ass-kbzd',n:'Cetamina + benzodiazepínico',alt:'Midazolam ou diazepam',c:'ass',k:['cetamina + benzodiazepínico'],
+g:'Co-indução: dissociativo com benzodiazepínico.',
+a:'Indução IV em cães e gatos, inclusive idosos e pacientes de risco; o benzodiazepínico dá miorrelaxamento e proteção anticonvulsivante.',
+cv:'Estável: a cetamina mantém FC e PA e o benzodiazepínico quase não interfere. Evitar em cardiomiopatia hipertrófica felina (taquicardia).',
+r:'Depressão leve; apneia rara; salivação.',
+m:'Metabolismo hepático de ambos; midazolam de ação curta (α-hidroximidazolam), diazepam com metabólitos ativos de longa duração; excreção renal. No gato a cetamina sai em grande parte inalterada na urina.',
+e:'Cães, gatos, pequenos ruminantes, suínos e exóticos.',
+p:'Cetamina 10% com midazolam 5 mg/mL ou diazepam 5 mg/mL (o diazepam pode ir na mesma seringa da cetamina).',
+x:'Indução menos suave que com propofol; possível agitação na recuperação em cães.'},
+{id:'ass-gkx',n:'Triple drip',alt:'Guaifenesina + cetamina + xilazina',c:'ass',k:['triple drip','gkx'],
+g:'Anestesia intravenosa total com relaxante central, dissociativo e α2.',
+a:'Manutenção anestésica de equinos e ruminantes no campo, sem anestesia inalatória, em procedimentos de até ≈ 60–90 min.',
+cv:'Boa estabilidade; PA geralmente mantida; bradicardia pelo α2.',
+r:'Hipoventilação e hipoxemia em decúbito: oferecer O₂ quando possível.',
+m:'Guaifenesina e cetamina se acumulam em infusões longas: recuperação prolongada e atáxica.',
+e:'Equinos, bovinos, pequenos ruminantes e camelídeos.',
+p:'Preparada no frasco de guaifenesina 5% (ex.: 1 L com 1–2 g de cetamina e 500 mg de xilazina); conferir protocolo.',
+x:'Limitar a duração (≈ 1 h) pelo acúmulo. Detomidina ou romifidina podem substituir a xilazina.'},
+{id:'ass-kdo',n:'Cetamina + dexmedetomidina + opioide',alt:'Contenção IM em gatos',c:'ass',k:['cetamina + dexmedetomidina + opioide'],
+g:'Associação de dissociativo, agonista α2 e opioide (butorfanol ou metadona).',
+a:'Contenção IM em gatos (orquiectomia, exames, coletas) e pré-medicação potente, com pequeno volume em seringa única.',
+cv:'Hipertensão e bradicardia pelo α2; a cetamina mantém parte da FC.',
+r:'Depressão leve a moderada; oferecer O₂.',
+m:'Reversão parcial do α2 com atipamezol ao fim do procedimento (após ≈ 30–40 min).',
+e:'Gatos (principal), cães e silvestres.',
+p:'Dexdomitor® + cetamina 10% + Torbugesic® ou Mytedom® na mesma seringa.',
+x:'Evitar em cardiopatas (CMH), desidratados e nefropatas.'}
+];
+const by=Object.fromEntries(D.map(d=>[d.id,d]));
+const $=i=>document.getElementById(i);
+let S={mode:'study',cat:'all',only:false,rev:false,order:[],i:0,flip:false,known:[],q:null,best:0,search:''};
+try{const v=JSON.parse(localStorage.getItem('fc-anest')||'{}');S.known=v.known||[];S.best=v.best||0}catch(e){}
+const save=()=>{try{localStorage.setItem('fc-anest',JSON.stringify({known:S.known,best:S.best}))}catch(e){}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>D.filter(d=>S.cat==='all'||d.c===S.cat);
+const deck=()=>pool().filter(d=>!S.only||!S.known.includes(d.id));
+const col=c=>C[c].s===2?'#10222a':C[c].c;
+const lab=(d,r)=>{const k=C[d.c];return `<div class="lab${k.s===1?' striped':''}" style="${k.s===2?'background:#10222a;color:#fff':'background-color:'+k.c}"><span>${k.n}</span><span>${r||''}</span></div>`};
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const mask=(d,t)=>{let o=t;[...d.k,d.n].sort((a,b)=>b.length-a.length).forEach(w=>{o=o.replace(new RegExp(esc(w),'gi'),'<span class="mask">?</span>')});return o};
+const info=(d,m)=>`<dl>${F.map(([f,l])=>`<div class="${f==='x'?'warn':''}"><dt style="--k:${col(d.c)}">${l}</dt><dd>${m?mask(d,d[f]):d[f]}</dd></div>`).join('')}</dl>`;
+const nameFace=d=>`<div class="body"><div class="amp" style="background:${col(d.c)}"></div><h2 class="nm">${d.n}</h2><div class="alt">${d.alt}</div></div>`;
+
+function rebuild(sh){S.order=deck().map(d=>d.id);if(sh)shuffle(S.order);S.i=0;S.flip=false}
+function chips(){
+ const cats=[['all','Todos',null],...Object.entries(C).map(([k,v])=>[k,v.n,v])];
+ $('chips').innerHTML=cats.map(([k,n,v])=>`<button class="chip" data-c="${k}" aria-pressed="${S.cat===k}">${v?`<i style="background:${col(k)}"></i>`:''}${n}</button>`).join('');
+}
+function study(){
+ const st=$('stage'),d=by[S.order[S.i]];
+ $('only').checked=S.only;$('rev').checked=S.rev;
+ const p=pool(),kn=p.filter(x=>S.known.includes(x.id)).length;
+ $('ptxt').textContent=`${kn} de ${p.length} dominados`;$('pbar').style.width=(p.length?kn/p.length*100:0)+'%';
+ $('ctl').style.display=d?'':'none';
+ if(!d){st.innerHTML=`<div class="empty"><h2>Tudo revisado neste grupo</h2><p>Você marcou todos os cartões como "Já sei".</p><button class="btn dk" id="again">Revisar de novo</button></div>`;$('pos').textContent='';return}
+ const front=S.rev?`${lab(d,'Qual é o fármaco?')}<div class="info">${info(d,true)}</div><div class="hint">Toque para ver o nome</div>`:`${lab(d,S.known.includes(d.id)?'✓ dominado':'')}${nameFace(d)}<div class="hint">Toque ou espaço para virar</div>`;
+ const back=S.rev?`${lab(d)}${nameFace(d)}`:`${lab(d,d.n)}<div class="info"><h3>${d.n}</h3>${info(d,false)}</div>`;
+ st.innerHTML=`<div class="stage"><div class="card${S.flip?' on':''}" id="card" role="button" tabindex="0" aria-label="Virar cartão"><div class="face front">${front}</div><div class="face back">${back}</div></div></div>`;
+ $('pos').textContent=`Cartão ${S.i+1} de ${S.order.length}`;
+}
+function flip(){S.flip=!S.flip;$('card')?.classList.toggle('on',S.flip)}
+function go(n){if(!S.order.length)return;S.i=(S.i+n+S.order.length)%S.order.length;S.flip=false;study()}
+function mark(ok){
+ const id=S.order[S.i];if(!id)return;
+ if(ok){if(!S.known.includes(id))S.known.push(id);if(S.only){S.order.splice(S.i,1);if(S.i>=S.order.length)S.i=0}else S.i=(S.i+1)%S.order.length}
+ else{S.known=S.known.filter(x=>x!==id);S.order.splice(S.i,1);S.order.push(id);if(S.i>=S.order.length)S.i=0}
+ S.flip=false;save();study();
+}
+
+/* desafio */
+const QF=F.filter(f=>f[0]!=='x');
+function qPool(){let p=pool();return p.length>=4?p:D}
+function newQ(){S.q={n:0,score:0,streak:0,top:0,cur:null,done:false};nextQ()}
+function nextQ(){
+ const q=S.q;if(q.n>=10){q.done=true;if(q.score>S.best){S.best=q.score;save()}quiz();return}
+ const p=qPool(),d=p[Math.floor(Math.random()*p.length)];
+ const same=p.filter(x=>(x.c==='ass')===(d.c==='ass')&&x.id!==d.id);
+ const others=shuffle(same.length>=3?same:p.filter(x=>x.id!==d.id)).slice(0,3);
+ const fs=QF.filter(f=>d[f[0]].length>70),f=fs[Math.floor(Math.random()*fs.length)]||QF[0];
+ q.cur={id:d.id,f:f[0],opts:shuffle([d.id,...others.map(o=>o.id)]),pick:null};q.n++;quiz();
+}
+function answer(id){
+ const q=S.q,c=q.cur;if(c.pick)return;c.pick=id;
+ if(id===c.id){q.score++;q.streak++;q.top=Math.max(q.top,q.streak)}else q.streak=0;quiz();
+}
+function quiz(){
+ const v=$('v-quiz'),q=S.q;
+ if(!q){v.innerHTML=`<div class="qbox"><div class="lab" style="background:#ffe14d"><span>Desafio de 10 perguntas</span><span>Recorde: ${S.best}/10</span></div><div class="sum"><p>Você vê uma característica (grupo, efeito, espécie, metabolismo ou apresentação comercial) e escolhe o fármaco certo entre quatro. O filtro de grupo acima vale para as perguntas.</p><button class="btn dk" id="qstart">Começar desafio</button></div></div>`;return}
+ if(q.done){v.innerHTML=`<div class="qbox"><div class="lab" style="background:#6fd39a"><span>Resultado</span><span>Recorde: ${S.best}/10</span></div><div class="sum"><div class="big">${q.score}/10</div><p>Maior sequência de acertos: ${q.top}</p><button class="btn dk" id="qstart">Jogar de novo</button></div></div>`;return}
+ const c=q.cur,d=by[c.id],fl=F.find(f=>f[0]===c.f)[1];
+ v.innerHTML=`<div class="qhead"><span>Pergunta ${q.n} de 10</span><span>Acertos: ${q.score}</span><span>Sequência: ${q.streak}</span></div>
+ <div class="qbox"><div class="lab" style="background:#ffe14d"><span>Qual é o fármaco?</span><span>${fl}</span></div><div class="qtext"><strong>${fl}:</strong> ${mask(d,d[c.f])}</div>
+ <div class="choices">${c.opts.map(o=>`<button data-o="${o}" ${c.pick?'disabled':''} class="${c.pick?(o===c.id?'r':o===c.pick?'w':''):''}">${by[o].n}</button>`).join('')}</div>
+ ${c.pick?`<div class="fb"><p style="color:${c.pick===c.id?'var(--ok)':'var(--no)'}">${c.pick===c.id?'Correto!':'Resposta: '+d.n}</p><div class="row"><button class="btn" id="qsee">Ver cartão</button><button class="btn dk" id="qnext">${q.n>=10?'Ver resultado':'Próxima →'}</button></div></div>`:''}</div>`;
+ if(c.pick)$('qnext').focus();
+}
+
+/* lista */
+function list(){
+ const t=S.search.trim().toLowerCase();
+ const rows=pool().filter(d=>!t||[d.n,d.alt,...F.map(f=>d[f[0]])].join(' ').toLowerCase().includes(t));
+ $('list').innerHTML=rows.length?rows.map(d=>`<details><summary><i class="${C[d.c].s===1?'striped':''}" style="background-color:${col(d.c)}"></i>${d.n}<small>${C[d.c].n}</small></summary><div class="info">${info(d,false)}</div></details>`).join(''):'<p>Nenhum fármaco encontrado.</p>';
+}
+
+function render(){
+ for(const m of ['study','quiz','list']){$('v-'+m).hidden=S.mode!==m;$('t-'+m).setAttribute('aria-selected',S.mode===m)}
+ chips();
+ if(S.mode==='study')study();else if(S.mode==='quiz')quiz();else list();
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-m],#card');if(!b)return;
+ if(b.dataset.m){S.mode=b.dataset.m;render();return}
+ if(b.dataset.c){S.cat=b.dataset.c;rebuild();if(S.mode==='quiz')S.q=null;render();return}
+ if(b.dataset.o){answer(b.dataset.o);return}
+ const id=b.id;
+ if(id==='card')flip();
+ else if(id==='prev')go(-1);else if(id==='next')go(1);
+ else if(id==='yes')mark(true);else if(id==='no')mark(false);
+ else if(id==='shuf'){rebuild(true);study()}
+ else if(id==='reset'||id==='again'){if(id==='reset')S.known=S.known.filter(x=>!pool().some(d=>d.id===x));S.only=id==='again'?false:S.only;save();rebuild();study()}
+ else if(id==='qstart')newQ();else if(id==='qnext')nextQ();
+ else if(id==='qsee'){const cid=S.q.cur.id;S.mode='study';S.only=false;rebuild();S.i=Math.max(0,S.order.indexOf(cid));if(S.order.indexOf(cid)<0){S.cat='all';rebuild();S.i=S.order.indexOf(cid)}S.flip=!S.rev;render()}
+});
+$('only').addEventListener('change',e=>{S.only=e.target.checked;rebuild();study()});
+$('rev').addEventListener('change',e=>{S.rev=e.target.checked;S.flip=false;study()});
+$('q').addEventListener('input',e=>{S.search=e.target.value;list()});
+document.addEventListener('keydown',e=>{
+ if(S.mode!=='study'||e.target.matches('input'))return;
+ if(e.key===' '||(e.key==='Enter'&&e.target.id==='card')){e.preventDefault();flip()}
+ else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);
+ else if(e.key==='1')mark(false);else if(e.key==='2')mark(true);
+});
+addEventListener('claude:export',e=>e.detail.setRows('#list',D.map(d=>Object.assign({'Fármaco':d.n,'Classe':C[d.c].n},Object.fromEntries(F.map(([f,l])=>[l,d[f]])),{'Dominado':S.known.includes(d.id)?'sim':'não'}))));
+
+function start(data){
+ if(data&&data.order){Object.assign(S,data,{known:S.known,best:Math.max(S.best,data.best||0)})}else rebuild();
+ $('q').value=S.search||'';
+ render();
+}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
