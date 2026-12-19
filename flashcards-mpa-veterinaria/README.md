@@ -1,5 +1,9 @@
 # Flashcards MPA Veterinária
 
+<img src="icons/icon-192.png" alt="Ícone dos Flashcards MPA Veterinária" width="96">
+
+<img src="tela-celular.jpg" alt="Flashcards no celular: carta de estudo" width="300">
+
 Jogo de flashcards sobre **medicação pré-anestésica** em medicina veterinária.
 
 - **Frente:** nome do fármaco
