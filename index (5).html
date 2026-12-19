@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VETANEST PRO</title>
+<meta name="description" content="Calculadora de doses para anestesiologia veterinária de cães e gatos.">
+<meta name="theme-color" content="#ffd60a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE clinical work tool, calm and exact
+   IDEA the colour-coded syringe label and graduated syringe of the anaesthesia trolley
+   PICTURE a large graduated syringe filled to the computed volume, liquid in the drug-class colour
+   COLOUR white ground, near-black ink, induction-yellow patient bar; class colours as labels
+   TYPE Archivo 800 + Archivo
+   LAYOUT sticky yellow patient bar; syringe + readout left, dose controls right; drug table below. Phone: bar, syringe, controls, table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#111214,#eceef0);--mut:light-dark(#5b6066,#a2a7ad);--line:light-dark(#d9dce0,#33373c);--pan:light-dark(#f4f5f6,#1c1e21);--y:#ffd60a;--warn:light-dark(#b3261e,#ff8a80);--sel:light-dark(#fff6c2,#2e2a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:140px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--y);color:#111}
+.in{max-width:1240px;margin:auto;padding:10px max(16px,4vw) 0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+h1{font:800 24px/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 200px}
+h1 small{display:block;font:500 13px Archivo,sans-serif;letter-spacing:0}
+.seg{display:flex;border:2px solid #111;border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 18px;font-weight:700;background:transparent;border:0;color:#111;cursor:pointer}
+.seg button[aria-pressed=true]{background:#111;color:var(--y)}
+.wt{display:flex;align-items:center;gap:6px;font-weight:700}
+.wt input{width:5.2em;height:44px;font:800 22px Archivo,sans-serif;text-align:right;border:2px solid #111;border-radius:10px;background:#fff;color:#111;padding:0 10px}
+.wt button{width:44px;height:44px;border:2px solid #111;border-radius:10px;background:transparent;color:#111;font-weight:800;font-size:20px;cursor:pointer}
+.wt button:active{background:#111;color:var(--y)}
+.tabs{display:flex;gap:2px;overflow-x:auto;max-width:1240px;margin:auto;padding:10px max(16px,4vw) 0}
+.tabs a{flex:none;padding:10px 16px;font-weight:700;color:#111;text-decoration:none;border-radius:10px 10px 0 0}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.wrap{max-width:1240px;margin:auto;padding:24px max(16px,4vw) 40px}
+[hidden]{display:none!important}
+h2{font:800 28px/1.1 Archivo,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+h3{font:700 17px/1.2 Archivo,sans-serif;margin:0 0 8px}
+.mut{color:var(--mut)}
+.calc{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px}
+.lab{display:inline-block;padding:8px 14px;border-radius:6px;color:#111;border:1px solid rgba(0,0,0,.18);position:relative;overflow:hidden}
+.lab b{display:block;font:800 22px/1.1 Archivo,sans-serif}
+.lab span{font-size:13px;font-weight:500}
+.stp{background:#fff!important;padding-top:16px}
+.stp::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(135deg,var(--c) 0 6px,#fff 6px 12px)}
+.read{font:800 clamp(52px,9vw,88px)/1 Archivo,sans-serif;letter-spacing:-.03em;white-space:nowrap;margin:14px 0 2px}
+.read small{font-size:.4em;letter-spacing:0}
+.sub{font-size:17px;font-weight:500}
+.fig{position:relative;min-height:170px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:500 13px Archivo,sans-serif;fill:var(--ink)}
+.hint{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--sel);font-size:15px}
+.ctl label{display:block;font-weight:700;margin:14px 0 6px}
+.ctl label:first-child{margin-top:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.num{width:7em;height:44px;font-size:18px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;text-align:right}
+select{height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+input[type=range]{width:100%;height:44px;accent-color:#111}
+:root[data-theme=dark] input[type=range]{accent-color:var(--y)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) input[type=range]{accent-color:var(--y)}}
+.rng{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:-6px}
+.warn{color:var(--warn);font-weight:700;margin-top:8px}
+.note{margin-top:14px;font-size:15px;border-left:3px solid var(--line);padding-left:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.o{background:transparent;color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:28px 0 12px}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip i{width:12px;height:12px;border-radius:3px;display:inline-block}
+#q{flex:1 1 200px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:500;padding:8px;border-bottom:1.5px solid var(--ink)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--pan)}
+tr.on{background:var(--sel)!important}
+tr.na{opacity:.5}
+.sw{display:inline-block;width:14px;height:28px;border-radius:3px;vertical-align:middle;margin-right:10px;border:1px solid rgba(0,0,0,.15)}
+.ml{font-weight:800;font-size:18px}
+.add{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;font-size:18px;cursor:pointer}
+.add.y{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.big{font:800 34px/1.05 Archivo,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border:0}
+.kv b{white-space:nowrap;text-align:right}
+.stk{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1.5px solid var(--ink);margin:12px 0 6px}
+.stk div{height:100%}
+.crash{border:3px solid var(--ink);border-radius:14px;overflow:hidden}
+.crash h3{background:#d7262e;color:#fff;margin:0;padding:12px 16px;font-size:20px}
+.crash .scroll{padding:4px 12px 10px}
+pre{white-space:pre-wrap;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+.prot li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.prot ul{list-style:none;margin:0;padding:0}
+.prot button{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;width:36px;height:36px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){h1{font-size:20px}h1 small{display:none}.wt input{font-size:20px;width:4.6em}.seg button{padding:0 12px}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding-block:8px;column-gap:8px}.stack td{border:0;padding:2px 0;text-align:left}.stack td.n{text-align:left}.stack td.hm{display:none}.stack td.sp{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){#liq{transition:width .25s ease}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="in">
+  <h1>VETANEST PRO<small>Doses em anestesiologia de cães e gatos</small></h1>
+  <div class="seg" role="group" aria-label="Espécie"><button id="sp-dog" type="button">Cão</button><button id="sp-cat" type="button">Gato</button></div>
+  <div class="wt"><button id="wm" type="button" aria-label="Diminuir peso">−</button><input id="w" inputmode="decimal" autocomplete="off" aria-label="Peso em kg"><span>kg</span><button id="wp" type="button" aria-label="Aumentar peso">+</button></div>
+ </div>
+ <nav class="tabs" aria-label="Seções"><a href="#doses">Doses</a><a href="#infusao">Infusão contínua</a><a href="#fluidos">Fluidos e ventilação</a><a href="#emergencia">Emergência</a></nav>
+</header>
+
+<main>
+<section id="t-doses" class="wrap">
+ <div class="calc">
+  <div class="card">
+   <div id="lab"></div>
+   <div class="read" id="vol" aria-live="polite"></div>
+   <div class="sub" id="tot"></div>
+   <div class="fig" id="fig"><svg id="syr" role="img" aria-label="Seringa com o volume calculado"></svg></div>
+   <div id="dil"></div>
+  </div>
+  <div class="card ctl" id="ctl"></div>
+ </div>
+ <div class="bar" id="chips"></div>
+ <div class="row" style="margin-bottom:8px"><input id="q" type="search" placeholder="Buscar fármaco" aria-label="Buscar fármaco"></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Fármaco</th><th class="hm">Conc.</th><th class="n">Dose</th><th class="n">Total</th><th class="n">Volume</th><th class="hm"></th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="card prot" style="margin-top:28px">
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0">Protocolo do paciente</h3><div class="row"><button class="btn o" id="pclr" type="button">Limpar</button><button class="btn" id="pcp" type="button">Copiar protocolo</button></div></div>
+  <p class="mut" style="margin:6px 0 4px;font-size:14px">Adicione fármacos com “+” na tabela. Os itens iniciais são um exemplo.</p>
+  <ul id="pl"></ul><div id="pmsg"></div>
+ </div>
+</section>
+
+<section id="t-infusao" class="wrap" hidden>
+ <h2>Infusão contínua</h2>
+ <p class="mut" style="margin-top:0">Preparo em seringa ou bolsa a partir da dose, do volume final e da taxa da bomba.</p>
+ <div class="calc">
+  <div class="card ctl" id="cctl"></div>
+  <div class="card" id="cout"></div>
+ </div>
+</section>
+
+<section id="t-fluidos" class="wrap" hidden>
+ <h2>Fluidos e ventilação</h2>
+ <p class="mut" style="margin-top:0">Taxas iniciais de referência; ajustar à pressão arterial, perdas e doença de base.</p>
+ <div class="grid" id="flu"></div>
+</section>
+
+<section id="t-emergencia" class="wrap" hidden>
+ <h2>Emergência e RCP</h2>
+ <p class="mut" style="margin-top:0">Ficha de reanimação calculada para o peso atual. Compressões 100–120/min em ciclos de 2 min, 10 ventilações/min.</p>
+ <div class="crash"><h3 id="emt">Ficha de RCP</h3><div class="scroll"><table class="stack"><thead><tr><th>Fármaco</th><th class="n">Dose</th><th class="n">Volume</th><th class="hm">Conc.</th><th>Observação</th></tr></thead><tbody id="emb"></tbody></table></div></div>
+ <div class="grid" style="margin-top:16px" id="emx"></div>
+</section>
+</main>
+
+<footer class="wrap">Ferramenta de apoio ao cálculo. Faixas de dose de referência baseadas na literatura veterinária usual (formulários veterinários, diretrizes AAHA de fluidoterapia e RECOVER de RCP). Confira sempre a concentração do frasco, a bula e o estado clínico do paciente: a prescrição é responsabilidade do médico-veterinário. <a href="privacidade.html" style="color:inherit">Política de privacidade</a> · versão 1.0</footer>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});</script>
+
+<script>
+{
+const K={sed:['Sedativos e tranquilizantes','#ff8a00'],opi:['Opioides','#53b9ea'],ind:['Indução','#ffe14a'],ach:['Anticolinérgicos','#8fcf7a'],loc:['Anestésicos locais','#c4c4c4'],emg:['Emergência e vasoativos','#d7a6e8'],ant:['Antagonistas','#ffffff'],out:['Analgésicos e adjuvantes','#f6b9a2']};
+const D=[
+{id:'ace',n:'Acepromazina',k:'sed',c:[2,10],u:'mg',dog:[.01,.05,.02],cat:[.02,.05,.03],v:'IM, IV, SC',o:'Evitar em hipovolemia, choque e cardiopatas descompensados. Efeito longo (4–8 h), sem antagonista.'},
+{id:'dex',n:'Dexmedetomidina',k:'sed',c:[.5,.1],u:'mcg',dog:[1,10,3],cat:[3,20,7],v:'IM, IV',o:'Bradicardia e vasoconstrição esperadas. Doses menores por via IV. Reversão com atipamezol.'},
+{id:'xil',n:'Xilazina',k:'sed',c:[20,100],u:'mg',dog:[.2,1,.5],cat:[.2,1,.5],v:'IM, IV',o:'Êmese frequente em gatos. Arritmias: evitar em cardiopatas.'},
+{id:'mid',n:'Midazolam',k:'sed',c:[5,1],u:'mg',dog:[.1,.3,.2],cat:[.1,.3,.2],v:'IV, IM',o:'Isolado pode causar excitação em animais jovens e hígidos. Antagonista: flumazenil.'},
+{id:'dzp',n:'Diazepam',k:'sed',c:[5],u:'mg',dog:[.2,.5,.25],cat:[.2,.5,.25],v:'IV',o:'Somente IV (absorção IM errática e dolorosa). Não misturar na mesma seringa com a maioria dos fármacos.'},
+{id:'met',n:'Metadona',k:'opi',c:[10],u:'mg',dog:[.2,.5,.3],cat:[.2,.3,.2],v:'IM, IV',o:'Agonista µ com ação antagonista NMDA. Pode causar bradicardia e salivação.'},
+{id:'mor',n:'Morfina',k:'opi',c:[10,1],u:'mg',dog:[.2,.5,.4],cat:[.1,.3,.2],v:'IM, IV lento',o:'IV rápido libera histamina. Vômito frequente na pré-medicação.'},
+{id:'but',n:'Butorfanol',k:'opi',c:[10,2],u:'mg',dog:[.2,.4,.3],cat:[.2,.4,.3],v:'IM, IV',o:'Agonista κ e antagonista µ. Boa sedação, analgesia curta (1–2 h).'},
+{id:'bup',n:'Buprenorfina',k:'opi',c:[.3],u:'mcg',dog:[10,20,20],cat:[10,30,20],v:'IM, IV, transmucosa (gato)',o:'Agonista µ parcial. Início lento (30–45 min), duração de 6–8 h.'},
+{id:'fen',n:'Fentanil (bolus)',k:'opi',c:[.05],u:'mcg',dog:[2,5,3],cat:[1,3,2],v:'IV',o:'Duração de 20–30 min. Bradicardia e depressão respiratória dose-dependentes.'},
+{id:'tra',n:'Tramadol',k:'opi',c:[50],u:'mg',dog:[2,4,3],cat:[1,2,2],v:'IV lento, IM, SC',o:'Analgesia fraca e variável no cão. Cautela com outros serotoninérgicos.'},
+{id:'pro',n:'Propofol',k:'ind',c:[10],u:'mg',dog:[1,6,4],cat:[2,8,5],v:'IV lento, ao efeito',o:'Titular ao efeito: ¼ da dose a cada 15–20 s. Apneia e hipotensão. Dose menor após boa pré-medicação.'},
+{id:'ket',n:'Cetamina',k:'ind',c:[100,50],u:'mg',dog:[2,5,3],cat:[2,5,3],v:'IV, com benzodiazepínico',o:'Associar midazolam ou diazepam para relaxamento muscular. Evitar na cardiomiopatia hipertrófica felina e na hipertensão intracraniana.'},
+{id:'eto',n:'Etomidato',k:'ind',c:[2],u:'mg',dog:[.5,2,1.5],cat:[.5,2,1.5],v:'IV',o:'Estabilidade cardiovascular. Supressão adrenal transitória; mioclonias, pré-medicar com benzodiazepínico.'},
+{id:'alf',n:'Alfaxalona',k:'ind',c:[10],u:'mg',dog:[1,3,2],cat:[2,5,3],v:'IV lento, IM',o:'Titular ao efeito em cerca de 60 s.'},
+{id:'tz',n:'Tiletamina-zolazepam',k:'ind',c:[50,100],u:'mg',dog:[2,5,3],cat:[3,7,5],v:'IM, IV',o:'Concentração após reconstituição (frasco “50” = 50 mg/mL). Recuperação prolongada, sobretudo em gatos.'},
+{id:'atr',n:'Atropina',k:'ach',c:[.25,.5],u:'mg',dog:[.02,.04,.02],cat:[.02,.04,.02],v:'IV, IM, SC',o:'Doses IV baixas podem causar bradicardia transitória inicial.'},
+{id:'gli',n:'Glicopirrolato',k:'ach',c:[.2],u:'mg',dog:[.005,.01,.01],cat:[.005,.01,.01],v:'IV, IM',o:'Não atravessa a barreira hematoencefálica. Início mais lento que a atropina.'},
+{id:'lid',n:'Lidocaína 2% (bloqueio)',k:'loc',c:[20],u:'mg',dog:[1,6,2],cat:[1,3,1],v:'Local, regional',o:'Dose máxima somando todos os bloqueios: cão ≈ 6 mg/kg, gato ≈ 3 mg/kg.',mx:{dog:6,cat:3}},
+{id:'bpv',n:'Bupivacaína',k:'loc',c:[5,2.5],u:'mg',dog:[.5,2,1],cat:[.5,1,.5],v:'Local, regional, epidural',o:'Nunca IV (cardiotóxica). Dose máxima: cão ≈ 2 mg/kg, gato ≈ 1 mg/kg.',mx:{dog:2,cat:1}},
+{id:'epi',n:'Epinefrina',k:'emg',c:[1],u:'mg',dog:[.01,.1,.01],cat:[.01,.1,.01],v:'IV, IO',o:'RCP: 0,01 mg/kg a cada 3–5 min (ciclo sim, ciclo não). Dose alta (0,1 mg/kg) apenas em RCP prolongada.'},
+{id:'vas',n:'Vasopressina',k:'emg',c:[20],u:'U',dog:[.8,.8,.8],cat:[.8,.8,.8],v:'IV, IO',o:'Pode substituir ou alternar com a epinefrina na RCP.'},
+{id:'lidiv',n:'Lidocaína (antiarrítmico)',k:'emg',c:[20],u:'mg',dog:[1,2,2],cat:[.25,.5,.25],v:'IV lento',o:'Taquicardia ventricular e FV refratária. Gatos são sensíveis: dose baixa e aplicação lenta.'},
+{id:'ami',n:'Amiodarona',k:'emg',c:[50],u:'mg',dog:[5,5,5],cat:[5,5,5],v:'IV lento',o:'FV refratária à desfibrilação. Risco de hipotensão e reação anafilactoide.'},
+{id:'efe',n:'Efedrina',k:'emg',c:[50],u:'mg',dog:[.03,.1,.05],cat:[.03,.1,.05],v:'IV',o:'Hipotensão anestésica. Efeito de 10–15 min, com taquifilaxia.'},
+{id:'cal',n:'Gluconato de cálcio 10%',k:'emg',c:[100],u:'mg',dog:[50,150,50],cat:[50,150,50],v:'IV lento (10–20 min)',o:'Hipocalcemia ou cardioproteção na hipercalemia. Monitorar ECG durante a aplicação.'},
+{id:'ati',n:'Atipamezol',k:'ant',b:'#ff8a00',c:[5],u:'mcg',dog:[20,200,50],cat:[10,100,25],v:'IM (IV só em emergência)',o:'5–10 vezes a dose de dexmedetomidina em µg. No cão equivale ao mesmo volume de dexmedetomidina 0,5 mg/mL.'},
+{id:'nal',n:'Naloxona',k:'ant',b:'#53b9ea',c:[.4],u:'mg',dog:[.01,.04,.02],cat:[.01,.04,.02],v:'IV, IM',o:'Duração curta (30–60 min): monitorar renarcotização. Reverte também a analgesia; titular diluída.'},
+{id:'flu',n:'Flumazenil',k:'ant',b:'#ff8a00',c:[.1],u:'mg',dog:[.01,.02,.01],cat:[.01,.02,.01],v:'IV',o:'Reverte benzodiazepínicos. Pode ser necessário repetir.'},
+{id:'dip',n:'Dipirona',k:'out',c:[500],u:'mg',dog:[15,25,25],cat:[12.5,25,12.5],v:'IV lento, IM',o:'Em gatos, intervalo de 24 h.'},
+{id:'mel',n:'Meloxicam',k:'out',c:[2],u:'mg',dog:[.1,.2,.2],cat:[.05,.2,.1],v:'IV, SC',o:'Só em paciente normovolêmico, normotenso e com função renal preservada. Dose única no gato.'},
+{id:'car',n:'Carprofeno',k:'out',c:[50],u:'mg',dog:[2,4,4],cat:null,v:'IV, SC',o:'Só em paciente normovolêmico e normotenso.'},
+{id:'mar',n:'Maropitant',k:'out',c:[10],u:'mg',dog:[1,1,1],cat:[1,1,1],v:'SC, IV lento',o:'Antiemético; reduz a CAM. Aplicação SC dolorosa (usar refrigerado).'},
+{id:'ond',n:'Ondansetrona',k:'out',c:[2],u:'mg',dog:[.1,.5,.2],cat:[.1,.5,.2],v:'IV lento',o:'Antiemético 5-HT3.'},
+{id:'cfz',n:'Cefazolina',k:'out',c:[100],u:'mg',dog:[20,30,22],cat:[20,30,22],v:'IV',o:'Profilaxia 30–60 min antes da incisão; repetir a cada 90–120 min. 1 g reconstituído em 10 mL = 100 mg/mL.'}];
+const CRI=[
+{id:'fen',n:'Fentanil',k:'opi',c:.05,u:'mcg/kg/min',dog:[.1,.7,.2],cat:[.05,.3,.1],o:'Bolus prévio de 2–5 µg/kg. Apneia e bradicardia dose-dependentes.'},
+{id:'rem',n:'Remifentanil',k:'opi',c:.05,u:'mcg/kg/min',dog:[.1,.5,.2],cat:[.1,.3,.15],o:'Reconstituir o pó (ex.: 2 mg em 40 mL = 0,05 mg/mL). Sem efeito residual: planejar a analgesia pós-operatória.'},
+{id:'mor',n:'Morfina',k:'opi',c:10,u:'mg/kg/h',dog:[.1,.2,.1],cat:[.05,.1,.05],o:'Pode compor associação com lidocaína e cetamina no cão.'},
+{id:'lid',n:'Lidocaína',k:'loc',c:20,u:'mcg/kg/min',dog:[25,50,50],cat:null,o:'Bolus prévio de 1–2 mg/kg IV lento. Não usar em gatos anestesiados (depressão cardiovascular).'},
+{id:'ket',n:'Cetamina',k:'ind',c:100,u:'mcg/kg/min',dog:[2,10,10],cat:[2,10,5],o:'Bolus de 0,5 mg/kg IV. Cerca de 10 µg/kg/min no transoperatório e 2–5 no pós-operatório.'},
+{id:'dex',n:'Dexmedetomidina',k:'sed',c:.5,u:'mcg/kg/h',dog:[.5,3,1],cat:[.5,3,1],o:'Reduz o requerimento de anestésico inalatório. Monitorar FC e PA.'},
+{id:'pro',n:'Propofol (TIVA)',k:'ind',c:10,u:'mg/kg/min',dog:[.1,.4,.2],cat:[.1,.3,.2],o:'Usar sem diluição em bomba de seringa. Em gatos, evitar infusões prolongadas (corpúsculos de Heinz).'},
+{id:'dob',n:'Dobutamina',k:'emg',c:12.5,u:'mcg/kg/min',dog:[2,10,5],cat:[1,5,2],o:'Inotrópico. Titular pela PA e FC; em gatos, risco de convulsão em doses altas.'},
+{id:'nor',n:'Noradrenalina',k:'emg',c:1,u:'mcg/kg/min',dog:[.05,1,.1],cat:[.05,1,.1],o:'Vasopressor. Preferir via exclusiva.'},
+{id:'dop',n:'Dopamina',k:'emg',c:5,u:'mcg/kg/min',dog:[2,10,5],cat:[2,10,5],o:'5–10 µg/kg/min: efeito inotrópico; acima de 10, vasoconstrição.'}];
+const SZ=[[1,.02,.1],[3,.1,.5],[5,.2,1],[10,.2,1],[20,1,5],[60,1,10]];
+const TABS=['doses','infusao','fluidos','emergencia'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(x,d)=>x.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const fv=m=>m<.1?nf(m,3):m<10?nf(m,2):nf(m,1);
+const fm=x=>x<1?nf(x,3):x<100?nf(x,2):nf(x,0);
+const pn=s=>parseFloat(String(s).replace(',','.'));
+const du=u=>u==='mcg'?'µg/kg':u==='U'?'U/kg':'mg/kg';
+const cu=u=>u==='U'?'U/mL':'mg/mL';
+const col=d=>d.k==='ant'?d.b:K[d.k][1];
+let S={sp:'dog',w:12,sel:'pro',dose:{},conc:{},fil:'all',q:'',prot:['dex','met','pro'],ci:'fen',cd:{},cc:{},V:50,R:5};
+try{const h=location.hash.match(/^#dados=(.+)$/);if(h){const j=decodeURIComponent(h[1]);JSON.parse(j);localStorage.setItem('anestvet',j);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('anestvet')||'null');if(o)S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem('anestvet',JSON.stringify(S))}catch(e){}};
+const byId=id=>D.find(d=>d.id===id);
+const rg=d=>d[S.sp];
+const dose=d=>{const k=d.id+S.sp;return S.dose[k]!=null?S.dose[k]:(rg(d)?rg(d)[2]:0)};
+const conc=d=>S.conc[d.id]!=null?S.conc[d.id]:d.c[0];
+function calc(d,ds){const x=ds!=null?ds:dose(d);const amt=x*S.w*(d.u==='mcg'?.001:1);return{x,amt,ml:amt/conc(d)}}
+function totTxt(d,r){return d.u==='mcg'?`${fm(r.x*S.w)} µg (${fm(r.amt)} mg)`:d.u==='U'?`${fm(r.amt)} U`:`${fm(r.amt)} mg`}
+const pick=ml=>SZ.find(s=>ml<=s[0]+1e-9)||SZ[SZ.length-1];
+let last=null;
+function draw(){const s=$('syr'),W=s.clientWidth,H=s.clientHeight;if(!W||!last)return;
+ const{ml,c}=last,z=pick(ml),cy=H*.56,bh=Math.min(72,H*.42),x0=Math.max(46,W*.1),x1=W*.8,L=x1-x0,f=Math.min(ml/z[0],1),xf=x0+L*f;
+ let t=`<rect x="4" y="${cy-1.5}" width="${x0-20}" height="3" rx="1.5" fill="var(--mut)"/><path d="M${x0-18} ${cy-8}h18v16h-18z" fill="var(--line)" stroke="var(--mut)"/>`;
+ t+=`<rect x="${x1}" y="${cy-bh/2-14}" width="7" height="${bh+28}" rx="2" fill="var(--line)" stroke="var(--mut)"/>`;
+ t+=`<rect x="${x0}" y="${cy-bh/2}" width="${L}" height="${bh}" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ t+=`<rect id="liq" x="${x0+1}" y="${cy-bh/2+1}" width="${Math.max(0,xf-x0-1)}" height="${bh-2}" fill="${c}" opacity=".9"/>`;
+ t+=`<rect x="${xf+11}" y="${cy-bh*.13}" width="${Math.max(0,W-16-xf-11)}" height="${bh*.26}" fill="var(--line)" stroke="var(--mut)"/>`;
+ t+=`<rect x="${W-16}" y="${cy-bh*.6}" width="9" height="${bh*1.2}" rx="2" fill="var(--line)" stroke="var(--mut)"/>`;
+ t+=`<rect x="${xf}" y="${cy-bh/2+1}" width="11" height="${bh-2}" fill="#2b2b2b"/>`;
+ const n=Math.round(z[0]/z[1]),me=Math.round(z[2]/z[1]),nl=n/me,sk=L/nl<36?2:1;
+ for(let i=0;i<=n;i++){const x=x0+L*i/n,M=i%me===0;t+=`<line x1="${x}" x2="${x}" y1="${cy-bh/2}" y2="${cy-bh/2+(M?18:9)}" stroke="var(--ink)" stroke-width="${M?1.4:.8}"/>`;
+  if(M&&(i/me)%sk===0)t+=`<text x="${x}" y="${cy-bh/2-8}" text-anchor="middle">${nf(i*z[1],2)}</text>`}
+ t+=`<text x="${x1+14}" y="${cy+bh/2+26}" text-anchor="start" style="fill:var(--mut)">seringa ${z[0]} mL</text>`;
+ s.innerHTML=t}
+const ro=new ResizeObserver(draw);ro.observe($('syr'));
+function lab(d,big){const st=d.k==='ant';const cs=d.u==='U'?' U/mL':' mg/mL';
+ return `<div class="lab${st?' stp':''}" style="background:${col(d)};--c:${col(d)}"><b>${esc(d.n)}</b><span>${nf(conc(d),3)}${cs}${big?' · '+esc(K[d.k][0]):''}</span></div>`}
+function renderCalc(){const d=byId(S.sel)||D[0],r=rg(d);$('lab').innerHTML=lab(d,1);
+ if(!r||!(S.w>0)){$('vol').textContent='—';$('tot').textContent=!r?'Não indicado para gatos nesta lista.':'Informe o peso do paciente.';$('dil').innerHTML='';last={ml:0,c:col(d)};draw();return}
+ const c=calc(d);$('vol').innerHTML=`${fv(c.ml)} <small>mL</small>`;
+ $('tot').textContent=`${totTxt(d,c)} · ${nf(c.x,3)} ${du(d.u)} · ${d.v}`;
+ let h='';if(c.ml>0&&c.ml<.1){const k=c.ml<.01?100:10;h=`<div class="hint">Volume pequeno para medir. Diluir 1 mL do fármaco em ${k-1} mL de NaCl 0,9% (1:${k}) e aspirar <b>${fv(c.ml*k)} mL</b> da diluição.</div>`}
+ if(c.ml>60)h=`<div class="hint">Volume acima de 60 mL: considere a concentração mais alta disponível.</div>`;
+ $('dil').innerHTML=h;last={ml:c.ml,c:col(d)};draw()}
+function renderCtl(){const d=byId(S.sel)||D[0],r=rg(d),el=$('ctl');
+ if(!r){el.innerHTML=`<h3>${esc(d.n)}</h3><p class="warn">Não indicado para gatos.</p><p class="note">${esc(d.o)}</p>`;return}
+ const fx=r[0]===r[1];
+ el.innerHTML=`<label for="dz">Dose (${du(d.u)})</label><div class="row"><input class="num" id="dz" inputmode="decimal" value="${nf(dose(d),4)}"><button class="btn o" id="drs" type="button">Padrão</button></div>
+ ${fx?`<p class="mut" style="margin:6px 0 0">Dose fixa de referência: ${nf(r[0],3)} ${du(d.u)}</p>`:`<input type="range" id="dr" min="${r[0]}" max="${r[1]}" step="any" value="${Math.min(Math.max(dose(d),r[0]),r[1])}" aria-label="Dose"><div class="rng"><span>${nf(r[0],3)}</span><span>faixa de referência (${S.sp==='dog'?'cão':'gato'})</span><span>${nf(r[1],3)}</span></div>`}
+ <div id="dw"></div>
+ <label for="cz">Concentração</label><div class="row"><select id="cz">${d.c.map(x=>`<option value="${x}"${x===conc(d)?' selected':''}>${nf(x,3)} ${cu(d.u)}</option>`).join('')}<option value="o"${d.c.includes(conc(d))?'':' selected'}>Outra…</option></select><input class="num" id="co" inputmode="decimal" aria-label="Outra concentração" value="${nf(conc(d),3)}" ${d.c.includes(conc(d))?'hidden':''}></div>
+ <label>Via</label><div>${esc(d.v)}</div>
+ <p class="note">${esc(d.o)}</p>
+ <button class="btn" id="dadd" type="button" style="margin-top:12px">${S.prot.includes(d.id)?'No protocolo ✓':'Adicionar ao protocolo'}</button>`;
+ const dz=$('dz'),dr=$('dr');
+ dz.oninput=()=>{const v=pn(dz.value);if(v>=0){S.dose[d.id+S.sp]=v;if(dr)dr.value=v;upd()}};
+ if(dr)dr.oninput=()=>{const v=+(+dr.value).toPrecision(3);S.dose[d.id+S.sp]=v;dz.value=nf(v,4);upd()};
+ $('drs').onclick=()=>{delete S.dose[d.id+S.sp];renderCtl();upd()};
+ $('cz').onchange=e=>{if(e.target.value==='o'){$('co').hidden=false;$('co').focus()}else{S.conc[d.id]=+e.target.value;$('co').hidden=true;upd();$('lab').innerHTML=lab(d,1)}};
+ $('co').oninput=e=>{const v=pn(e.target.value);if(v>0){S.conc[d.id]=v;upd()}};
+ $('dadd').onclick=()=>{if(!S.prot.includes(d.id))S.prot.push(d.id);renderCtl();upd()};
+ warn()}
+function warn(){const d=byId(S.sel),r=rg(d),w=$('dw');if(!w||!r)return;const x=dose(d);let m='';
+ if(d.mx&&x>d.mx[S.sp])m='Acima da dose máxima recomendada para bloqueios.';else if(x<r[0]-1e-9||x>r[1]+1e-9)m='Fora da faixa de referência: confira a dose.';w.innerHTML=m?`<p class="warn">${m}</p>`:''}
+function renderChips(){$('chips').innerHTML=[['all','Todos',null]].concat(Object.keys(K).map(k=>[k,K[k][0],K[k][1]])).map(([k,n,c])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${S.fil===k}">${c?`<i style="background:${k==='ant'?'repeating-linear-gradient(135deg,#ff8a00 0 3px,#fff 3px 6px)':c}"></i>`:''}${n}</button>`).join('')}
+function renderTable(){const q=S.q.trim().toLowerCase();
+ const L=D.filter(d=>(S.fil==='all'||d.k===S.fil)&&(!q||d.n.toLowerCase().includes(q)));
+ $('tb').innerHTML=L.length?L.map(d=>{const r=rg(d);const sw=d.k==='ant'?`background:repeating-linear-gradient(135deg,${d.b} 0 4px,#fff 4px 8px)`:`background:${col(d)}`;
+  if(!r)return `<tr class="na${d.id===S.sel?' on':''}" data-id="${d.id}"><td class="sp"><span class="sw" style="${sw}"></span>${esc(d.n)}</td><td class="hm"></td><td colspan="3" class="mut">Não indicado para gatos</td><td class="hm"></td></tr>`;
+  const c=calc(d),inP=S.prot.includes(d.id);
+  return `<tr class="${d.id===S.sel?'on':''}" data-id="${d.id}"><td class="sp"><span class="sw" style="${sw}"></span><b>${esc(d.n)}</b></td><td class="hm mut">${nf(conc(d),3)} ${cu(d.u)}</td><td class="n">${nf(c.x,3)} ${du(d.u)}</td><td class="n">${totTxt(d,c)}</td><td class="n ml">${S.w>0?fv(c.ml)+' mL':'—'}</td><td class="n"><button class="add${inP?' y':''}" type="button" data-add="${d.id}" aria-label="${inP?'Remover do':'Adicionar ao'} protocolo">${inP?'✓':'+'}</button></td></tr>`}).join(''):`<tr><td colspan="6" class="mut">Nenhum fármaco encontrado.</td></tr>`}
+function protTxt(){return [`Paciente: ${S.sp==='dog'?'cão':'gato'}, ${nf(S.w,2)} kg`].concat(S.prot.map(byId).filter(d=>d&&rg(d)).map(d=>{const c=calc(d);return `${d.n} ${nf(c.x,3)} ${du(d.u)} = ${totTxt(d,c)} = ${fv(c.ml)} mL (${nf(conc(d),3)} ${cu(d.u)}) ${d.v}`})).join('\n')}
+function renderProt(){const P=S.prot.map(byId).filter(Boolean);
+ $('pl').innerHTML=P.length?P.map(d=>{const r=rg(d),c=calc(d);return `<li><span><span class="sw" style="background:${col(d)};height:20px"></span><b>${esc(d.n)}</b> <span class="mut">${r?nf(c.x,3)+' '+du(d.u)+' · '+totTxt(d,c):'não indicado para gatos'}</span></span><span class="row" style="flex-wrap:nowrap"><b class="ml">${r&&S.w>0?fv(c.ml)+' mL':''}</b><button type="button" data-rm="${d.id}" aria-label="Remover">×</button></span></li>`}).join(''):'<li class="mut">Protocolo vazio.</li>'}
+function upd(){renderCalc();renderTable();renderProt();warn();if(cur==='infusao')renderCri(false);if(cur==='fluidos')renderFlu();if(cur==='emergencia')renderEm();save()}
+// CRI
+const mgh=(r,u)=>u==='mcg/kg/min'?r*S.w*60/1000:u==='mcg/kg/h'?r*S.w/1000:u==='mg/kg/min'?r*S.w*60:r*S.w;
+const ul=u=>u.replace('mcg','µg');
+function renderCri(full){const L=CRI.filter(d=>d[S.sp]);let d=CRI.find(x=>x.id===S.ci&&x[S.sp])||L[0];S.ci=d.id;const r=d[S.sp];const k=d.id+S.sp;
+ const ds=S.cd[k]!=null?S.cd[k]:r[2],c=S.cc[d.id]||d.c;
+ if(full!==false){$('cctl').innerHTML=`<label for="cdrug">Fármaco</label><select id="cdrug" style="width:100%">${L.map(x=>`<option value="${x.id}"${x.id===d.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select>
+ <label for="cdz">Dose (${ul(d.u)})</label><input class="num" id="cdz" inputmode="decimal" value="${nf(ds,4)}"><input type="range" id="cdr" min="${r[0]}" max="${r[1]}" step="any" value="${Math.min(Math.max(ds,r[0]),r[1])}" aria-label="Dose da infusão"><div class="rng"><span>${nf(r[0],3)}</span><span>faixa de referência</span><span>${nf(r[1],3)}</span></div>
+ <label for="ccz">Concentração do frasco (mg/mL)</label><input class="num" id="ccz" inputmode="decimal" value="${nf(c,3)}">
+ <label for="cv">Volume final (mL)</label><div class="row"><input class="num" id="cv" inputmode="decimal" value="${nf(S.V,1)}">${[20,50,60,250,500].map(v=>`<button class="chip" type="button" data-v="${v}">${v}</button>`).join('')}</div>
+ <label for="crr">Taxa da bomba (mL/h)</label><div class="row"><input class="num" id="crr" inputmode="decimal" value="${nf(S.R,2)}"><button class="chip" type="button" id="cfl">Taxa do fluido (${S.sp==='dog'?5:3} mL/kg/h)</button></div>
+ <p class="note">${esc(d.o)}</p>`;
+  $('cdrug').onchange=e=>{S.ci=e.target.value;renderCri()};
+  $('cdz').oninput=e=>{const v=pn(e.target.value);if(v>=0){S.cd[k]=v;$('cdr').value=v;renderCri(false);save()}};
+  $('cdr').oninput=e=>{const v=+(+e.target.value).toPrecision(3);S.cd[k]=v;$('cdz').value=nf(v,4);renderCri(false);save()};
+  $('ccz').oninput=e=>{const v=pn(e.target.value);if(v>0){S.cc[d.id]=v;renderCri(false);save()}};
+  $('cv').oninput=e=>{const v=pn(e.target.value);if(v>0){S.V=v;renderCri(false);save()}};
+  $('crr').oninput=e=>{const v=pn(e.target.value);if(v>0){S.R=v;renderCri(false);save()}};
+  $('cctl').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.V=+b.dataset.v;$('cv').value=b.dataset.v;renderCri(false);save()});
+  $('cfl').onclick=()=>{S.R=+((S.sp==='dog'?5:3)*S.w).toFixed(1);$('crr').value=nf(S.R,2);renderCri(false);save()}}
+ if(!(S.w>0)){$('cout').innerHTML='<p class="mut">Informe o peso do paciente.</p>';return}
+ const h=mgh(ds,d.u),mg=h*S.V/S.R,dml=mg/c,dil=S.V-dml,clr=K[d.k][1],pct=Math.min(100,dml/S.V*100);
+ const alt=d.u==='mcg/kg/min'?`${nf(ds*60/1000,4)} mg/kg/h`:d.u==='mg/kg/min'?`${nf(ds*60,3)} mg/kg/h`:d.u==='mcg/kg/h'?`${nf(ds/60,4)} µg/kg/min`:`${nf(ds*1000/60,3)} µg/kg/min`;
+ $('cout').innerHTML=`<div class="lab" style="background:${clr}"><b>${esc(d.n)}</b><span>${nf(ds,4)} ${ul(d.u)} · ${alt}</span></div>
+ <p style="margin:14px 0 0" class="mut">Adicionar ao volume final de ${nf(S.V,1)} mL</p>
+ <div class="read">${fv(dml)} <small>mL</small></div><div class="sub">${fm(mg)} mg do fármaco + ${dil>=0?fv(dil):'—'} mL de diluente</div>
+ <div class="stk" aria-hidden="true"><div style="width:${pct}%;background:${clr}"></div><div style="flex:1;background:var(--bg)"></div></div>
+ ${dml>S.V?`<p class="warn">O volume do fármaco excede o volume final: aumente a taxa ou use sem diluição.</p>`:''}
+ <div class="kv"><span>Dose por hora</span><b>${fm(h)} mg/h</b></div>
+ <div class="kv"><span>Concentração final</span><b>${fm(mg/S.V)} mg/mL</b></div>
+ <div class="kv"><span>Taxa da bomba</span><b>${nf(S.R,2)} mL/h</b></div>
+ <div class="kv"><span>Duração da solução</span><b>${nf(S.V/S.R,1)} h</b></div>
+ <div class="kv"><span>Sem diluição, a ${nf(c,3)} mg/mL</span><b>${fv(h/c)} mL/h</b></div>`}
+// fluids
+function renderFlu(){const w=S.w,dog=S.sp==='dog';if(!(w>0)){$('flu').innerHTML='<p class="mut">Informe o peso do paciente.</p>';return}
+ const dr=r=>`<div class="kv"><span>Macrogotas (20 gt/mL)</span><b>${nf(r/3,1)} gt/min · 1 gota a cada ${nf(180/r,1)} s</b></div><div class="kv"><span>Microgotas (60 gt/mL)</span><b>${nf(r,1)} gt/min</b></div>`;
+ const io=(dog?5:3)*w,mn=(dog?132:80)*Math.pow(w,.75)/24,b=dog?[15,20]:[5,10],vt=10*w,bag=[.5,1,2,3,5].find(x=>x*1000>=60*w)||5;
+ const nr=w<7;
+ $('flu').innerHTML=`<div class="card"><h3>Transoperatório</h3><p class="mut" style="margin:0">${dog?5:3} mL/kg/h, cristaloide isotônico</p><div class="big">${nf(io,1)} mL/h</div>${dr(io)}</div>
+ <div class="card"><h3>Manutenção</h3><p class="mut" style="margin:0">${dog?132:80} × kg<sup>0,75</sup> mL/dia</p><div class="big">${nf(mn,1)} mL/h</div><div class="kv"><span>Por dia</span><b>${nf(mn*24,0)} mL</b></div>${dr(mn)}</div>
+ <div class="card"><h3>Bolus no choque</h3><p class="mut" style="margin:0">${b[0]}–${b[1]} mL/kg em 15 min, reavaliar após cada bolus</p><div class="big">${nf(b[0]*w,0)}–${nf(b[1]*w,0)} mL</div><div class="kv"><span>Taxa equivalente</span><b>${nf(b[0]*w*4,0)}–${nf(b[1]*w*4,0)} mL/h</b></div></div>
+ <div class="card"><h3>Ventilação</h3><div class="big">${nf(vt,0)} mL</div><p class="mut" style="margin:0 0 6px">Volume corrente a 10 mL/kg (faixa 8–15: ${nf(8*w,0)}–${nf(15*w,0)} mL)</p>
+ <div class="kv"><span>Frequência respiratória</span><b>8–12 mpm</b></div><div class="kv"><span>Pico de pressão</span><b>≤ 20 cmH₂O</b></div><div class="kv"><span>Balão reservatório (≈ 60 mL/kg)</span><b>${nf(bag,1)} L</b></div></div>
+ <div class="card"><h3>Fluxo de gás fresco</h3><p class="mut" style="margin:0">Circuito sugerido: <b style="color:var(--ink)">${nr?'sem reinalação (Baraka, Bain)':'circular com reinalação'}</b>${nr?' para pacientes abaixo de 7 kg':''}</p>
+ <div class="kv"><span>Sem reinalação, 200–300 mL/kg/min</span><b>${nf(Math.max(200*w,500)/1000,2)}–${nf(Math.max(300*w,500)/1000,2)} L/min</b></div>
+ <div class="kv"><span>Circular, manutenção 20–40 mL/kg/min</span><b>${nf(Math.max(20*w,500)/1000,2)}–${nf(Math.max(40*w,500)/1000,2)} L/min</b></div>
+ <div class="kv"><span>Circular, indução e troca de plano</span><b>${nf(Math.max(100*w,1000)/1000,1)} L/min</b></div><p class="mut" style="font-size:13px;margin:6px 0 0">Mínimo de 0,5 L/min aplicado.</p></div>`}
+// emergency
+function renderEm(){const dog=S.sp==='dog',w=S.w;$('emt').textContent=`Ficha de RCP · ${dog?'cão':'gato'} de ${nf(w,2)} kg`;
+ const R=[['epi',.01,'Baixa dose, a cada 3–5 min'],['epi',.1,'Alta dose, RCP prolongada'],['vas',.8,'Alternativa à epinefrina'],['atr',.04,'Bradicardia/assistolia de origem vagal'],['lidiv',dog?2:.2,dog?'FV refratária':'Gatos: dose baixa, com cautela'],['ami',5,'FV refratária, IV lento'],['nal',.04,'Reverter opioides'],['flu',.01,'Reverter benzodiazepínicos'],['ati',100,'Reverter α2-agonistas (µg/kg)'],['cal',50,'Hipercalemia, IV lento']];
+ $('emb').innerHTML=R.map(([id,x,o])=>{const d=byId(id),c=calc(d,x);return `<tr><td class="sp"><span class="sw" style="background:${d.k==='ant'?`repeating-linear-gradient(135deg,${d.b} 0 4px,#fff 4px 8px)`:col(d)}"></span><b>${esc(d.n)}</b></td><td class="n">${nf(x,3)} ${du(d.u)}</td><td class="n ml">${w>0?fv(c.ml)+' mL':'—'}</td><td class="hm mut">${nf(conc(d),3)} ${cu(d.u)}</td><td class="sp mut">${o}</td></tr>`}).join('');
+ $('emx').innerHTML=`<div class="card"><h3>Desfibrilação externa</h3><div class="kv"><span>Monofásico, 4–6 J/kg</span><b>${nf(4*w,0)}–${nf(6*w,0)} J</b></div><div class="kv"><span>Bifásico, 2–4 J/kg</span><b>${nf(2*w,0)}–${nf(4*w,0)} J</b></div></div>
+ <div class="card"><h3>Desfibrilação interna</h3><div class="kv"><span>Monofásico, 0,5–1 J/kg</span><b>${nf(.5*w,1)}–${nf(w,1)} J</b></div><div class="kv"><span>Bifásico, 0,2–0,4 J/kg</span><b>${nf(.2*w,1)}–${nf(.4*w,1)} J</b></div></div>
+ <div class="card"><h3>Suporte básico</h3><div class="kv"><span>Compressões</span><b>100–120/min</b></div><div class="kv"><span>Ciclos</span><b>2 min</b></div><div class="kv"><span>Ventilação</span><b>10/min · ${nf(10*w,0)} mL</b></div><div class="kv"><span>Bolus de fluido (hipovolemia)</span><b>${nf((dog?15:5)*w,0)}–${nf((dog?20:10)*w,0)} mL</b></div></div>`}
+// tabs, top bar
+let cur='doses';
+function route(){const h=location.hash.slice(1);cur=TABS.includes(h)?h:'doses';
+ TABS.forEach(t=>{$('t-'+t).hidden=t!==cur});document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+cur?'page':'false'));
+ if(cur==='doses')draw();if(cur==='infusao')renderCri();if(cur==='fluidos')renderFlu();if(cur==='emergencia')renderEm()}
+window.addEventListener('hashchange',route);
+function top(){$('sp-dog').setAttribute('aria-pressed',S.sp==='dog');$('sp-cat').setAttribute('aria-pressed',S.sp==='cat')}
+function setSp(s){S.sp=s;top();renderCtl();upd();if(cur==='infusao')renderCri()}
+$('sp-dog').onclick=()=>setSp('dog');$('sp-cat').onclick=()=>setSp('cat');
+$('w').value=nf(S.w,2);
+$('w').oninput=e=>{const v=pn(e.target.value);S.w=v>0&&v<=150?v:0;upd()};
+const stp=d=>{const w=S.w||0,s=w<5?.1:w<20?.5:1;S.w=Math.max(.1,+(w+d*s).toFixed(1));$('w').value=nf(S.w,2);upd()};
+$('wm').onclick=()=>stp(-1);$('wp').onclick=()=>stp(1);
+$('chips').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.fil=b.dataset.k;renderChips();renderTable();save()};
+$('q').oninput=e=>{S.q=e.target.value;renderTable()};
+$('tb').onclick=e=>{const a=e.target.closest('[data-add]');if(a){const id=a.dataset.add;S.prot=S.prot.includes(id)?S.prot.filter(x=>x!==id):S.prot.concat(id);renderCtl();upd();return}
+ const tr=e.target.closest('tr[data-id]');if(!tr)return;S.sel=tr.dataset.id;renderCtl();upd();$('lab').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('pl').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;S.prot=S.prot.filter(x=>x!==b.dataset.rm);renderCtl();upd()};
+$('pclr').onclick=()=>{S.prot=[];renderCtl();upd()};
+$('pcp').onclick=()=>{const t=protTxt(),m=$('pmsg');navigator.clipboard.writeText(t).then(()=>{m.innerHTML='<p class="mut">Protocolo copiado.</p>'},()=>{m.innerHTML='<p class="mut">Não foi possível copiar automaticamente. Selecione o texto:</p><pre>'+esc(t)+'</pre>'})};
+S.q='';top();renderChips();renderCtl();upd();route();
+}
+</script>
+</body>
+</html>

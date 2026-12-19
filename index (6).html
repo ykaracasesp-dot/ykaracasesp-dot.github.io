@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus aplicativos</title>
+<meta name="claude:search" content="Portfólio de aplicativos web: uma vitrine com cartões para cada app, cada um com miniatura de celular nas cores do app, descrição, recursos e botões para abrir o app e ver o código. Inclui instruções para instalar os apps no celular. Parece uma estante de apps ou uma página de loja.">
+<meta name="description" content="Portfólio de aplicativos: anestesiologia veterinária, estudo com flashcards e organização pessoal.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23123b36'/%3E%3Crect x='14' y='14' width='16' height='16' rx='4' fill='%23ffd60a'/%3E%3Crect x='34' y='14' width='16' height='16' rx='4' fill='%23e8608a'/%3E%3Crect x='14' y='34' width='16' height='16' rx='4' fill='%2314b8a6'/%3E%3Crect x='34' y='34' width='16' height='16' rx='4' fill='%23fff' opacity='.35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo e prático, de quem cria ferramentas para o próprio trabalho e estudo.
+   IDEA: uma estante de celulares, cada um aceso com a tela do seu app.
+   PICTURE: três telefones lado a lado no topo, nas cores de cada app, com interfaces desenhadas.
+   COLOUR and TYPE: verde-petróleo profundo no topo; amarelo VETANEST, rosa Flashcards, verde-água GestPerson; Manrope + Inter.
+   LAYOUT: título curto, estante de celulares, depois um cartão por app e um bloco de instalação. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f7f5,#0c1513);--card:light-dark(#ffffff,#15211f);--ink:light-dark(#14201e,#e8efed);
+  --muted:light-dark(#5b6a67,#9aaba7);--line:light-dark(#e2e7e5,#24332f);--deep:#123b36;--deep2:#0b2723}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;margin:0;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+
+.hero{background:radial-gradient(120% 90% at 50% 0%,#1d5a52 0%,var(--deep) 45%,var(--deep2) 100%);color:#eaf6f3;padding:clamp(36px,6vw,72px) 0 0;overflow:hidden}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800}
+.hero p{margin:12px 0 0;max-width:56ch;color:#b9d6d0;font-size:17px}
+.shelf{display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,3vw,40px);margin-top:clamp(28px,4vw,48px);padding-bottom:0}
+.phone{width:clamp(96px,20vw,200px);aspect-ratio:9/18;position:relative;z-index:1;transition:transform .35s ease;text-decoration:none}
+.phone:nth-child(2){transform:translateY(-18px)}
+.phone:hover,.phone:focus-visible{transform:translateY(-28px)}
+.phone svg{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
+.phone span{position:absolute;left:0;right:0;bottom:-30px;text-align:center;font:600 13px Inter,sans-serif;color:#cfe7e2}
+.ledge{height:56px;background:linear-gradient(#0a221e,#071a17);border-top:1px solid #2b6a61;margin-top:-6px;position:relative}
+
+.apps{display:grid;gap:22px;padding:clamp(36px,5vw,64px) 0}
+.app{display:grid;grid-template-columns:150px minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);align-items:start}
+.app .mini{border-radius:16px;aspect-ratio:9/16;overflow:hidden}
+.app .mini svg{width:100%;height:100%;display:block}
+.app h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800}
+.app .tag{color:var(--muted);margin:6px 0 14px;font-size:16px;max-width:65ch}
+.feats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.feats li{font-size:13px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line)}
+.btn.main{background:var(--c);color:var(--on,#fff);border-color:transparent}
+.btn:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.url{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+
+.install{background:var(--card);border-top:1px solid var(--line);padding:clamp(32px,5vw,56px) 0}
+.install h2{font-size:clamp(24px,3vw,32px);margin-bottom:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.cols h3{font-size:18px;margin-bottom:8px}
+.cols ol{margin:0;padding-left:20px;color:var(--muted)}
+.cols ol b{color:var(--ink)}
+.note{margin-top:22px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,#ffd60a 16%,transparent);font-size:15px}
+footer{padding:28px 0 40px;color:var(--muted);font-size:14px}
+details{margin-top:10px}
+summary{cursor:pointer}
+pre{overflow-x:auto;background:var(--bg);padding:12px;border-radius:10px;font-size:13px}
+
+@media(max-width:600px){
+  .app{grid-template-columns:1fr}
+  .app .mini{display:none}
+  .phone span{font-size:11px;bottom:-24px}
+}
+@media(prefers-reduced-motion:reduce){.phone{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>Meus aplicativos</h1>
+    <p>Ferramentas que criei para o dia a dia: anestesiologia veterinária, estudo e organização pessoal. Todos funcionam direto no navegador e podem ser instalados no celular.</p>
+  </div>
+  <nav class="shelf wrap" id="shelf" aria-label="Aplicativos"></nav>
+  <div class="ledge"></div>
+</header>
+
+<main class="wrap apps" id="apps"></main>
+
+<section class="install" id="instalar">
+  <div class="wrap">
+    <h2>Como instalar no celular</h2>
+    <div class="cols">
+      <div><h3>Android (Chrome)</h3><ol>
+        <li>Toque em <b>Abrir app</b> no aplicativo desejado.</li>
+        <li>Toque nos <b>três pontinhos ⋮</b> no canto superior direito.</li>
+        <li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li></ol></div>
+      <div><h3>iPhone (Safari)</h3><ol>
+        <li>Abra o app pelo <b>Safari</b>.</li>
+        <li>Toque em <b>Compartilhar</b> (quadrado com seta para cima).</li>
+        <li>Escolha <b>Adicionar à Tela de Início</b> e depois <b>Adicionar</b>.</li></ol></div>
+    </div>
+    <p class="note">Os dados de cada app ficam salvos no próprio aparelho. Trocar de celular ou limpar o navegador apaga o que não foi exportado.</p>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>Aplicativos de uso pessoal e de estudo. Conteúdos clínicos são material de apoio: confira sempre a bula e a literatura vigentes.</p>
+  <details><summary>Como acrescentar um novo app a esta página</summary>
+    <p>No arquivo <code>index.html</code>, copie um item da lista <code>APPS</code> (perto do fim do arquivo), troque nome, descrição, cor e links e faça o commit.</p>
+  </details>
+</footer>
+
+<script>
+{
+const APPS = [
+  { id: 'vetanest', name: 'VETANEST PRO', color: '#ffd60a', on: '#1a1a1a', accent: '#ff8a00',
+    tag: 'Calculadora de doses para anestesiologia veterinária de cães e gatos.',
+    feats: ['Doses por peso', 'Infusão contínua', 'Fluidoterapia', 'Ventilação', 'RCP', 'Funciona offline'],
+    url: 'https://ykaracasesp-dot.github.io/vetanest-pro/', code: 'https://github.com/ykaracasesp-dot/vetanest-pro', ui: 'calc' },
+  { id: 'flash', name: 'Flashcards MPA Veterinária', color: '#e8608a', on: '#fff', accent: '#f2c230',
+    tag: 'Estudo de medicação pré-anestésica com cartões, perguntas clínicas e desafios.',
+    feats: ['32 fármacos', '64 perguntas clínicas', 'Modo desafio', 'Sei / Rever', 'Filtro por grupo'],
+    url: 'https://ykaracasesp-dot.github.io/flashcards-mpa-veterinaria/', code: 'https://github.com/ykaracasesp-dot/flashcards-mpa-veterinaria', ui: 'cards' },
+  { id: 'gest', name: 'GestPerson', color: '#0f766e', on: '#fff', accent: '#14b8a6',
+    tag: 'Gestão pessoal de tarefas por áreas da vida, com visões, automações e assistente em português.',
+    feats: ['Tabela e kanban', 'Calendário', 'Linha do tempo', 'Automações', 'Modo foco', 'Apresentação guiada'],
+    url: 'https://ykaracasesp-dot.github.io/gestperson/', code: 'https://github.com/ykaracasesp-dot/gestperson', ui: 'board' },
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* tela desenhada de cada app, dentro de um viewBox 90x160 */
+const screens = {
+  calc: a => `<rect x="8" y="20" width="74" height="26" rx="6" fill="${a.color}"/>
+    <rect x="14" y="27" width="34" height="5" rx="2" fill="#1a1a1a" opacity=".7"/><rect x="14" y="36" width="22" height="4" rx="2" fill="#1a1a1a" opacity=".4"/>
+    ${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${10 + c * 24}" y="${56 + r * 22}" width="20" height="18" rx="5" fill="${r === 2 && c === 2 ? a.accent : '#f1f1f1'}"/>`).join('')).join('')}
+    <rect x="10" y="124" width="70" height="20" rx="6" fill="#1a1a1a"/><rect x="28" y="131" width="34" height="5" rx="2" fill="${a.color}"/>`,
+  cards: a => `<rect x="18" y="34" width="56" height="78" rx="8" fill="${a.accent}" transform="rotate(-8 46 73)"/>
+    <rect x="16" y="30" width="58" height="80" rx="8" fill="#fff" stroke="#eee"/>
+    <rect x="24" y="44" width="42" height="6" rx="3" fill="${a.color}"/><rect x="24" y="56" width="30" height="4" rx="2" fill="#bbb"/><rect x="24" y="64" width="36" height="4" rx="2" fill="#ddd"/>
+    <rect x="12" y="122" width="31" height="18" rx="6" fill="#d64545"/><rect x="47" y="122" width="31" height="18" rx="6" fill="#1f9d55"/>`,
+  board: a => `<rect x="8" y="20" width="74" height="10" rx="3" fill="${a.color}" opacity=".15"/><rect x="11" y="23" width="30" height="4" rx="2" fill="${a.color}"/>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="8" y="${36 + i * 18}" width="74" height="14" rx="4" fill="#fff" stroke="#e6ecea"/>
+      <rect x="12" y="${41 + i * 18}" width="${18 + (i * 7) % 16}" height="4" rx="2" fill="#9aa"/>
+      <rect x="54" y="${40 + i * 18}" width="24" height="6" rx="3" fill="${['#94a3b8', '#f59e0b', '#10b981', '#8b5cf6', '#f59e0b', '#94a3b8'][i]}"/>`).join('')}
+    <rect x="52" y="146" width="30" height="8" rx="4" fill="${a.accent}"/>`,
+};
+const phone = a => `<svg viewBox="0 0 90 170" role="img" aria-label="Tela do ${esc(a.name)}">
+  <defs><linearGradient id="g-${a.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f45"/><stop offset="1" stop-color="#121417"/></linearGradient></defs>
+  <rect x="0" y="0" width="90" height="170" rx="14" fill="url(#g-${a.id})"/>
+  <rect x="3" y="3" width="84" height="164" rx="12" fill="#fafafa"/>
+  <rect x="3" y="3" width="84" height="12" rx="12" fill="${a.color}"/><rect x="3" y="9" width="84" height="6" fill="${a.color}"/>
+  <rect x="35" y="6" width="20" height="4" rx="2" fill="#000" opacity=".35"/>
+  <g transform="translate(0,2)">${screens[a.ui](a)}</g>
+  <rect x="1" y="1" width="88" height="168" rx="13.5" fill="none" stroke="#fff" stroke-opacity=".18"/></svg>`;
+const mini = a => `<svg viewBox="3 3 84 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="0" y="0" width="90" height="170" fill="#fafafa"/>
+  <rect x="3" y="3" width="84" height="12" fill="${a.color}"/><g transform="translate(0,2)">${screens[a.ui](a)}</g></svg>`;
+
+document.getElementById('shelf').innerHTML = APPS.map(a =>
+  `<a class="phone" href="#${a.id}" aria-label="${esc(a.name)}">${phone(a)}<span>${esc(a.name.split(' ')[0])}</span></a>`).join('');
+
+document.getElementById('apps').innerHTML = APPS.map(a => `
+  <article class="app" id="${a.id}" style="--c:${a.color};--on:${a.on}">
+    <div class="mini">${mini(a)}</div>
+    <div>
+      <h2>${esc(a.name)}</h2>
+      <p class="tag">${esc(a.tag)}</p>
+      <ul class="feats">${a.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      <div class="btns">
+        <a class="btn main" href="${esc(a.url)}">Abrir app</a>
+        <a class="btn" href="${esc(a.code)}">Ver código</a>
+        <span class="url">${esc(a.url.replace('https://', ''))}</span>
+      </div>
+    </div>
+  </article>`).join('');
+}
+</script>
+</body>
+</html>
