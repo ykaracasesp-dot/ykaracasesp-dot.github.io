@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anestesia veterinária virtual</title>
+<meta name="claude:search" content="Ambiente virtual de aprendizagem de anestesiologia veterinária com estação de anestesia clicável, avaliação pré-anestésica e ASA, quadro interativo dos planos de Guedel, calculadoras de manutenção (fluxo, CAM, infusões), monitor multiparamétrico com intercorrências, anestesia local com mapa de bloqueios num cão desenhado, recuperação pós-anestésica com escalas de dor de cão e gato, e um caso simulado completo com relatório. Parece um simulador de centro cirúrgico com ficha anestésica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+#dog .dogs{fill:light-dark(#16222c,#6f8597)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1720);--ink:light-dark(#10202c,#e6eff5);--mut:light-dark(#4a5d6b,#a3b6c4);--pn:light-dark(#edf4f9,#132636);--ln:light-dark(#cfdde8,#29455e);--sc:light-dark(#1a5f93,#14456c);--hd:light-dark(#1a5f93,#9cd0ff);--ac:light-dark(#cf3d26,#ff7f66);--ok:light-dark(#0a7a61,#46d2aa);--wa:light-dark(#9a4f00,#ffb36b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sc);color:#fff}
+header .wrap{display:grid;gap:18px}
+h1{font:700 clamp(32px,5vw,50px)/1.05 Barlow,sans-serif;margin:0 0 10px}
+header p{margin:0;max-width:70ch;color:#dcebf6}
+h2{font:700 clamp(26px,3.4vw,36px)/1.1 Barlow,sans-serif;margin:0 0 8px}
+h3{font:700 22px/1.2 Barlow,sans-serif;margin:0 0 8px}
+h4{font:600 17px/1.3 Barlow,sans-serif;margin:16px 0 4px}
+p{margin:0 0 10px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.tabs a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid rgba(255,255,255,.45)}
+.tabs a[aria-current=page]{background:#fff;color:#14456c}
+.tabs a:focus-visible,.btn:focus-visible,.hs:focus-visible,input:focus-visible,select:focus-visible,tr[tabindex]:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.lead{color:var(--mut);max-width:70ch}
+.ex{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}}
+#mq{width:100%;height:auto;display:block}
+.hs{cursor:pointer;outline:none}
+.hs .hl{fill:transparent;stroke:transparent;stroke-width:3}
+.hs:hover .hl{stroke:var(--ln);stroke-dasharray:6 5}
+.hs:focus-visible .hl,.hs.sel .hl{stroke:var(--ac);stroke-dasharray:none}
+.hs.good .hl{stroke:var(--ok);stroke-dasharray:none}
+.lb{font:600 16px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+@media(max-width:560px){.lb{display:none}}
+.card{background:var(--pn);border-radius:16px;padding:20px}
+.card h3{color:var(--hd)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--sc)}
+.btn.p{background:var(--sc);color:#fff;border-color:transparent}
+.btn.a{background:var(--ac);color:#fff;border-color:transparent}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn.g{border-color:var(--ok);color:var(--ok);border-width:2px}
+.btn.r{border-color:var(--ac);color:var(--ac);border-width:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.qz{margin-top:16px;padding:14px 16px;border:2px solid var(--sc);border-radius:14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.qz b{font-size:19px}
+.ok{color:var(--ok)}.bad{color:var(--ac)}.wa{color:var(--wa)}
+.steps{display:flex;gap:6px;overflow-x:auto;list-style:none;padding:0;margin:0 0 20px}
+.steps li{flex:none;padding:8px 12px;border-radius:999px;background:var(--pn);color:var(--mut);font-size:14px;font-weight:600}
+.steps li.cur{background:var(--sc);color:#fff}
+.steps li.dn{color:var(--ok)}
+.stage{display:grid;gap:20px;align-content:start}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--sc)}
+.opt.g{border:2px solid var(--ok)}.opt.r{border:2px solid var(--ac)}
+.opts{display:grid;gap:8px}
+.chk{border-top:1px solid var(--ln);padding:14px 0}
+.chk .opts{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.fb{font-size:15px;margin-top:8px}
+input[type=number],select{font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--sc);height:32px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+.pt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pt div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.pt small{display:block;color:var(--mut);font-size:13px}
+.pt b{font:600 20px 'Barlow Condensed',sans-serif}
+.note{font-size:14px;color:var(--mut)}
+.mon{background:#05090c;border-radius:16px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:8px;color:#fff}
+@media(max-width:640px){.mon{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.mon canvas{width:100%;height:250px;display:block}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start}
+.nv{padding:4px 8px;border-radius:6px}
+.nv small{display:block;font-size:13px;opacity:.85}
+.nv b{font:600 28px/1.05 'Barlow Condensed',sans-serif;white-space:nowrap}
+.nv.al{background:#7a1406}
+.nv.al b,.nv.al small{color:#fff!important}
+.live{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.live{grid-template-columns:minmax(0,1fr)}}
+.tl{position:relative;height:34px;background:var(--pn);border-radius:8px;overflow:hidden}
+.tl .pr{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--sc) 30%,transparent)}
+.tl i{position:absolute;top:0;bottom:0;width:3px;background:var(--ac)}
+.tl span{position:absolute;left:10px;top:6px;font-weight:600;font-size:14px}
+.alert{border-left:5px solid var(--ac);background:var(--pn);padding:10px 14px;border-radius:8px;min-height:48px}
+.ctl{display:grid;gap:14px}
+.ctl label{font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.log{max-height:260px;overflow:auto;font-size:14px;border-top:1px solid var(--ln)}
+.log div{padding:5px 0;border-bottom:1px solid var(--ln)}
+.log em{font-style:normal;color:var(--mut);margin-right:6px;font-variant-numeric:tabular-nums}
+.big{font:700 clamp(56px,9vw,96px)/1 'Barlow Condensed',sans-serif;color:var(--hd)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:14px;background:var(--pn);border-radius:7px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--sc)}
+#rc{width:100%;height:240px;display:block}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.case button{display:block;width:100%;text-align:left;border:2px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:16px;padding:18px;cursor:pointer;font:16px/1.5 Barlow,sans-serif}
+.case button:hover{border-color:var(--sc)}
+.case button.on{border-color:var(--sc);background:var(--pn)}
+.case b{display:block;font-size:20px;margin-bottom:4px}
+.sign{font-size:15px;display:grid;gap:4px}
+.sign div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--ln);padding:4px 0}
+.sign span:last-child{font-weight:600;text-align:right}
+.exm{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.exm button{font:16px/1.45 Barlow,sans-serif;text-align:left;border:1px dashed var(--ln);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:64px}
+.exm button b{display:block;font-size:15px;color:var(--hd)}
+.exm button.seen{border-style:solid;cursor:default}
+.exm button:not(.seen) span{color:var(--mut)}
+.gd{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+.eye{width:100%;max-width:320px;display:block}
+.gt tr[tabindex]{cursor:pointer}
+.gt tr.sel td{background:var(--pn)}
+.gt tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--ac)}
+.gt td svg{display:block}
+.stg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 2px}
+.stg button{font:600 14px/1.2 Barlow,sans-serif;min-height:44px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer;padding:4px 2px}
+.stg button.on{background:var(--sc);color:#fff;border-color:transparent}
+@media(max-width:520px){.stg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.respw{background:var(--bg);border-radius:10px;padding:8px}
+.respw svg{width:100%;height:70px;display:block}
+.icl{display:grid;gap:6px}
+.icl button{justify-content:space-between;display:flex;gap:8px;width:100%}
+.ic{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.ic{grid-template-columns:minmax(0,1fr)}.icl{display:flex;overflow-x:auto}.icl button{flex:none;width:auto}}
+footer{background:var(--sc);color:#dcebf6;font-size:14px}
+footer p{max-width:80ch;margin:0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,1fr) 56px}.bar .tr{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>Anestesia veterinária virtual</h1>
+   <p>Conheça os equipamentos, treine a avaliação pré-anestésica, estude os planos de Guedel e a manutenção, reconheça intercorrências no monitor, pratique bloqueios locais, avalie a recuperação e conduza um caso do início ao fim.</p>
+  </div>
+  <nav class="tabs" aria-label="Seções">
+   <a href="#equipamentos" data-v="equipamentos">Equipamentos</a>
+   <a href="#avaliacao" data-v="avaliacao">Avaliação pré-anestésica</a>
+   <a href="#guedel" data-v="guedel">Planos de Guedel</a>
+   <a href="#manutencao" data-v="manutencao">Manutenção</a>
+   <a href="#monitor" data-v="monitor">Monitor e intercorrências</a>
+   <a href="#local" data-v="local">Anestesia local</a>
+   <a href="#recuperacao" data-v="recuperacao">Recuperação</a>
+   <a href="#simulacao" data-v="simulacao">Simulação de caso</a>
+   <a href="#referencia" data-v="referencia">Referência rápida</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+<section id="v-equipamentos" class="view band">
+ <div class="wrap ex">
+  <div>
+   <svg id="mq" viewBox="0 0 820 560" role="group" aria-label="Estação de anestesia inalatória: clique em cada equipamento">
+    <defs>
+     <linearGradient id="gM" x1="0" x2="1"><stop offset="0" stop-color="#f5f8fa"/><stop offset="1" stop-color="#c9d3db"/></linearGradient>
+     <linearGradient id="gC" x1="0" x2="1"><stop offset="0" stop-color="#3aa862"/><stop offset=".35" stop-color="#2b8f4f"/><stop offset="1" stop-color="#175c31"/></linearGradient>
+     <linearGradient id="gP" x1="0" x2="1"><stop offset="0" stop-color="#9468cf"/><stop offset="1" stop-color="#5a3794"/></linearGradient>
+     <linearGradient id="gG" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#b9d3e3" stop-opacity=".7"/></linearGradient>
+     <linearGradient id="gB" x1="0" x2="1"><stop offset="0" stop-color="#3a444c"/><stop offset="1" stop-color="#15191d"/></linearGradient>
+     <pattern id="gr" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.4" fill="#ffffff" stroke="#c9ced6" stroke-width=".8"/></pattern>
+     <pattern id="gv" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.4" fill="#a888d8" stroke="#7a5ab0" stroke-width=".8"/></pattern>
+    </defs>
+    <ellipse cx="400" cy="538" rx="370" ry="14" fill="#000" opacity=".12"/>
+
+    <g class="hs" data-k="fluido" tabindex="0" role="button" aria-label="Fluidoterapia e bomba de infusão">
+     <rect class="hl" x="664" y="30" width="84" height="250" rx="10"/>
+     <line x1="706" y1="40" x2="706" y2="520" stroke="#93a2ad" stroke-width="5"/>
+     <path d="M686 44h40" stroke="#93a2ad" stroke-width="4"/>
+     <path d="M680 58q0-8 8-8h36q8 0 8 8v62q0 14-14 14h-24q-14 0-14-14z" fill="#e9f3f9" stroke="#8eaabb" stroke-width="2"/>
+     <path d="M682 88h48v32q0 12-12 12h-24q-12 0-12-12z" fill="#cfe6f4"/>
+     <rect x="700" y="134" width="12" height="20" rx="3" fill="#e9f3f9" stroke="#8eaabb"/>
+     <path d="M706 154v66" stroke="#b9cbd6" stroke-width="2.5" fill="none"/>
+     <rect x="676" y="220" width="64" height="50" rx="7" fill="#e3e9ee" stroke="#8a9aa6" stroke-width="2"/>
+     <rect x="684" y="228" width="48" height="20" rx="3" fill="#0b1a12"/>
+     <text x="708" y="243" text-anchor="middle" font-family="Barlow Condensed" font-size="13" fill="#5ef08f">40 mL/h</text>
+     <circle cx="692" cy="259" r="4" fill="#1a5f93"/><circle cx="706" cy="259" r="4" fill="#1a5f93"/><circle cx="720" cy="259" r="4" fill="#cf3d26"/>
+     <path d="M708 270c0 50-30 90-60 126" stroke="#b9cbd6" stroke-width="2.5" fill="none"/>
+     <path d="M680 520h52" stroke="#93a2ad" stroke-width="5"/>
+    </g>
+    <text class="lb" x="670" y="96" text-anchor="end">Fluidoterapia</text>
+
+    <g class="hs" data-k="intub" tabindex="0" role="button" aria-label="Material de intubação">
+     <rect class="hl" x="556" y="330" width="250" height="190" rx="10"/>
+     <rect x="566" y="410" width="234" height="14" rx="4" fill="#c4cfd7" stroke="#93a2ad"/>
+     <rect x="590" y="424" width="8" height="92" fill="#9aa8b2"/><rect x="768" y="424" width="8" height="92" fill="#9aa8b2"/>
+     <rect x="584" y="398" width="200" height="12" rx="3" fill="#dfe7ed" stroke="#a9b7c1"/>
+     <rect x="598" y="346" width="18" height="52" rx="5" fill="#3b4a55"/>
+     <path d="M601 352h12M601 360h12M601 368h12M601 376h12M601 384h12" stroke="#59697a" stroke-width="2"/>
+     <path d="M612 348q30-12 62-4l-2 8q-28-6-56 4z" fill="#b8c3cc" stroke="#7d8b96"/>
+     <circle cx="667" cy="347" r="3.5" fill="#fff7b0"/>
+     <path d="M690 396q4-36 40-44" stroke="#eaf2f6" stroke-width="9" fill="none" stroke-linecap="round"/>
+     <path d="M690 396q4-36 40-44" stroke="#9fb4c2" stroke-width="1.5" fill="none"/>
+     <ellipse cx="697" cy="378" rx="7" ry="5" fill="#d9eaf3" stroke="#8fb0c3" transform="rotate(-65 697 378)"/>
+     <path d="M716 396q4-28 32-34" stroke="#eaf2f6" stroke-width="7" fill="none" stroke-linecap="round"/>
+     <path d="M716 396q4-28 32-34" stroke="#9fb4c2" stroke-width="1.2" fill="none"/>
+     <path d="M740 396q3-20 24-25" stroke="#eaf2f6" stroke-width="5" fill="none" stroke-linecap="round"/>
+     <path d="M740 396q3-20 24-25" stroke="#9fb4c2" stroke-width="1" fill="none"/>
+    </g>
+    <text class="lb" x="684" y="450" text-anchor="middle">Material de intubação</text>
+
+    <g class="hs" data-k="cil" tabindex="0" role="button" aria-label="Cilindro de oxigênio">
+     <rect class="hl" x="44" y="176" width="104" height="350" rx="12"/>
+     <path d="M117 212C160 212 150 330 176 330" stroke="#2b8f4f" stroke-width="5" fill="none"/>
+     <rect x="60" y="256" width="72" height="262" rx="30" fill="url(#gC)"/>
+     <path d="M72 300v190" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
+     <rect x="84" y="228" width="24" height="32" rx="4" fill="#8e9aa3"/>
+     <rect x="76" y="222" width="40" height="12" rx="3" fill="#6f7c86"/>
+     <circle cx="96" cy="204" r="22" fill="#fff" stroke="#3b4a55" stroke-width="3"/>
+     <path d="M80 214a20 20 0 0 1 32 0" fill="none" stroke="#cf3d26" stroke-width="3"/>
+     <line x1="96" y1="206" x2="82" y2="198" stroke="#10202c" stroke-width="2.5"/>
+     <text x="96" y="390" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="26" fill="#fff">O₂</text>
+    </g>
+    <text class="lb" x="96" y="550" text-anchor="middle">Cilindro de O₂</text>
+
+    <rect x="166" y="182" width="400" height="330" rx="14" fill="url(#gM)" stroke="#9fb0bc" stroke-width="2"/>
+    <rect x="160" y="300" width="412" height="16" rx="4" fill="#b2bfc8"/>
+    <rect x="190" y="372" width="350" height="56" rx="6" fill="none" stroke="#a9b7c1" stroke-width="2"/>
+    <rect x="190" y="438" width="350" height="56" rx="6" fill="none" stroke="#a9b7c1" stroke-width="2"/>
+    <rect x="335" y="396" width="60" height="8" rx="4" fill="#93a2ad"/><rect x="335" y="462" width="60" height="8" rx="4" fill="#93a2ad"/>
+    <circle cx="196" cy="522" r="11" fill="#3b4a55"/><circle cx="536" cy="522" r="11" fill="#3b4a55"/>
+    <rect x="292" y="152" width="14" height="32" fill="#9fb0bc"/>
+
+    <g class="hs" data-k="monitor" tabindex="0" role="button" aria-label="Monitor multiparamétrico">
+     <rect class="hl" x="172" y="10" width="256" height="152" rx="14"/>
+     <rect x="180" y="18" width="240" height="136" rx="12" fill="#2a3640"/>
+     <rect x="192" y="28" width="216" height="112" rx="4" fill="#05090c"/>
+     <polyline points="198,60 214,60 218,56 222,60 228,60 231,40 235,70 239,60 252,60 258,54 266,60 288,60 292,56 296,60 302,60 305,40 309,70 313,60 326,60 332,54 338,60" fill="none" stroke="#3be26b" stroke-width="2"/>
+     <path d="M198 96c10 0 12-16 22-16s10 14 18 14 6-4 12-4 10 6 20 6c10 0 12-16 22-16s10 14 18 14 6-4 12-4" fill="none" stroke="#3ad0ff" stroke-width="2"/>
+     <path d="M198 132h12l4-16h40l4 16h20l4-16h40l4 16" fill="none" stroke="#ffd23a" stroke-width="2"/>
+     <text x="390" y="62" text-anchor="end" font-family="Barlow Condensed" font-weight="600" font-size="26" fill="#3be26b">92</text>
+     <text x="390" y="96" text-anchor="end" font-family="Barlow Condensed" font-weight="600" font-size="26" fill="#3ad0ff">98</text>
+     <text x="390" y="130" text-anchor="end" font-family="Barlow Condensed" font-weight="600" font-size="26" fill="#ffd23a">38</text>
+    </g>
+    <text class="lb" x="436" y="44">Monitor multiparamétrico</text>
+
+    <g class="hs" data-k="fluxo" tabindex="0" role="button" aria-label="Fluxômetro">
+     <rect class="hl" x="176" y="188" width="70" height="112" rx="8"/>
+     <rect x="182" y="194" width="58" height="104" rx="6" fill="#eef2f5" stroke="#9fb0bc" stroke-width="2"/>
+     <rect x="203" y="200" width="16" height="78" rx="8" fill="url(#gG)" stroke="#7d8c97"/>
+     <path d="M222 210h6M222 222h4M222 234h6M222 246h4M222 258h6M222 270h4" stroke="#56636d" stroke-width="1.5"/>
+     <circle cx="211" cy="250" r="6" fill="#1f7a43"/>
+     <circle cx="211" cy="288" r="7" fill="#2b8f4f" stroke="#175c31" stroke-width="2"/>
+    </g>
+    <text class="lb" x="211" y="180" text-anchor="middle">Fluxômetro</text>
+
+    <g class="hs" data-k="vap" tabindex="0" role="button" aria-label="Vaporizador">
+     <rect class="hl" x="250" y="196" width="106" height="108" rx="10"/>
+     <rect x="256" y="202" width="94" height="98" rx="10" fill="url(#gP)"/>
+     <circle cx="303" cy="238" r="27" fill="#f2eef9" stroke="#4a2c80" stroke-width="3"/>
+     <path d="M303 216v6M323 238h-6M289 222l4 4M317 222l-4 4" stroke="#4a2c80" stroke-width="2"/>
+     <path d="M303 238l14-12" stroke="#cf3d26" stroke-width="3" stroke-linecap="round"/>
+     <circle cx="303" cy="238" r="4" fill="#4a2c80"/>
+     <rect x="272" y="276" width="50" height="14" rx="3" fill="#ddd2f1" stroke="#4a2c80"/>
+     <rect x="273" y="282" width="48" height="7" fill="#b89be4"/>
+    </g>
+    <text class="lb" x="303" y="346" text-anchor="middle">Vaporizador</text>
+
+    <g class="hs" data-k="mano" tabindex="0" role="button" aria-label="Manômetro do circuito">
+     <rect class="hl" x="372" y="184" width="68" height="46" rx="10"/>
+     <circle cx="405" cy="206" r="22" fill="#fff" stroke="#3b4a55" stroke-width="3"/>
+     <path d="M391 214a16 16 0 1 1 28 0" fill="none" stroke="#9fb0bc" stroke-width="2" stroke-dasharray="2 4"/>
+     <line x1="405" y1="206" x2="393" y2="212" stroke="#10202c" stroke-width="2.5"/>
+    </g>
+    <text class="lb" x="400" y="176" text-anchor="middle">Manômetro</text>
+
+    <g class="hs" data-k="apl" tabindex="0" role="button" aria-label="Válvula APL">
+     <rect class="hl" x="448" y="182" width="48" height="48" rx="10"/>
+     <path d="M472 192V160h30" stroke="#9aa8b2" stroke-width="7" fill="none"/>
+     <rect x="458" y="194" width="28" height="30" rx="5" fill="#c4cfd7" stroke="#7d8b96"/>
+     <circle cx="472" cy="200" r="12" fill="#1a5f93" stroke="#0f3e63" stroke-width="2"/>
+     <path d="M466 200h12" stroke="#fff" stroke-width="2"/>
+    </g>
+    <text class="lb" x="498" y="176" text-anchor="middle">Válvula APL</text>
+
+    <g class="hs" data-k="circ" tabindex="0" role="button" aria-label="Circuito respiratório e peça Y">
+     <rect class="hl" x="500" y="180" width="236" height="216" rx="12" />
+     <path d="M520 202C630 176 700 250 718 374" stroke="#8fb8d6" stroke-width="13" fill="none"/>
+     <path d="M520 202C630 176 700 250 718 374" stroke="#6593b6" stroke-width="13" stroke-dasharray="2 6" fill="none"/>
+     <path d="M548 220C640 214 690 300 708 378" stroke="#8fb8d6" stroke-width="13" fill="none"/>
+     <path d="M548 220C640 214 690 300 708 378" stroke="#6593b6" stroke-width="13" stroke-dasharray="2 6" fill="none"/>
+     <path d="M703 372l12 12 12-14" stroke="#e6eef3" stroke-width="10" fill="none" stroke-linejoin="round"/>
+     <path d="M715 384v10" stroke="#e6eef3" stroke-width="8"/>
+     <path d="M508 204a12 12 0 0 1 24 0z" fill="#dff1fb" stroke="#6593b6" stroke-width="2"/>
+     <path d="M536 222a12 12 0 0 1 24 0z" fill="#dff1fb" stroke="#6593b6" stroke-width="2"/>
+    </g>
+    <text class="lb" x="610" y="166" text-anchor="middle">Circuito e peça Y</text>
+
+    <g class="hs" data-k="cal" tabindex="0" role="button" aria-label="Canister de cal sodada">
+     <rect class="hl" x="414" y="232" width="124" height="70" rx="10"/>
+     <rect x="420" y="238" width="112" height="60" rx="8" fill="url(#gr)" stroke="#7d8b96" stroke-width="2"/>
+     <rect x="421" y="239" width="72" height="58" rx="7" fill="url(#gv)"/>
+     <rect x="420" y="238" width="112" height="60" rx="8" fill="#cfe4f2" fill-opacity=".18" stroke="#7d8b96" stroke-width="2"/>
+     <rect x="438" y="257" width="76" height="22" rx="4" fill="#fff" stroke="#7d8b96"/>
+     <text x="476" y="273" text-anchor="middle" font-family="Barlow" font-weight="600" font-size="14" fill="#10202c">Cal sodada</text>
+    </g>
+
+    <g class="hs" data-k="balao" tabindex="0" role="button" aria-label="Balão reservatório">
+     <rect class="hl" x="544" y="296" width="62" height="104" rx="12"/>
+     <rect x="568" y="300" width="14" height="18" fill="#7d8b96"/>
+     <path d="M575 316c-26 4-28 30-26 46 2 20 12 32 26 32s24-12 26-32c2-16 0-42-26-46z" fill="url(#gB)"/>
+     <path d="M560 336c-4 10-4 22 0 32" stroke="#fff" stroke-opacity=".25" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+    <text class="lb" x="614" y="322">Balão</text>
+
+    <g class="hs" data-k="flush" tabindex="0" role="button" aria-label="Botão de flush de oxigênio">
+     <rect class="hl" x="430" y="318" width="52" height="40" rx="10"/>
+     <rect x="438" y="324" width="36" height="28" rx="6" fill="#dfe6ec" stroke="#93a2ad"/>
+     <circle cx="456" cy="338" r="10" fill="#2b8f4f" stroke="#175c31" stroke-width="2"/>
+    </g>
+    <text class="lb" x="456" y="374" text-anchor="middle">Flush de O₂</text>
+   </svg>
+   <div class="chips" id="chips"></div>
+  </div>
+  <aside class="card" id="eqp" aria-live="polite"></aside>
+ </div>
+ <div class="wrap">
+  <div class="qz" id="qz"></div>
+ </div>
+</section>
+
+<section id="v-avaliacao" class="view band">
+ <div class="wrap stage">
+  <div><h2>Avaliação pré-anestésica</h2><p class="lead">Escolha um paciente, examine-o clicando em cada item, classifique o risco pela escala ASA e marque os riscos que vão orientar o seu protocolo. Pacientes fictícios, com dados típicos de cada condição.</p></div>
+  <div class="case" id="evl"></div>
+  <div id="evb" class="stage"></div>
+ </div>
+</section>
+
+<section id="v-guedel" class="view band">
+ <div class="wrap stage">
+  <div><h2>Planos anestésicos de Guedel</h2><p class="lead">O quadro de Guedel (1920) descreve como respiração, olho, pupila e reflexos mudam à medida que a anestesia se aprofunda. Arraste o seletor ou clique numa linha do quadro. Os sinais estão adaptados a cães e gatos sob anestesia inalatória.</p></div>
+  <div class="gd">
+   <div class="card stage" style="gap:12px">
+    <div><h3 id="gd-t"></h3><p class="note" id="gd-s" style="margin:0"></p></div>
+    <label for="gd-r" class="note">Profundidade: arraste para aprofundar ou superficializar</label>
+    <input type="range" id="gd-r" min="0" max="6" step="1" value="3">
+    <div class="stg" id="gd-b"></div>
+    <div class="respw"><svg id="gd-resp" viewBox="0 0 600 70" preserveAspectRatio="none" aria-label="Padrão respiratório"></svg><span class="note">Padrão respiratório (inspiração para cima)</span></div>
+    <div class="two" style="gap:14px;align-items:center"><div id="gd-eye"></div><div class="sign" id="gd-sg"></div></div>
+    <p id="gd-o" style="margin:0"></p>
+   </div>
+   <div>
+    <div class="tw"><table class="gt stack"><thead><tr><th>Estágio</th><th>Respiração</th><th>Olho e pupila</th><th>Reflexos</th><th>Cardiovascular</th></tr></thead><tbody id="gd-tb"></tbody></table></div>
+    <p class="note" style="margin-top:10px">Com cetamina o olho tende a ficar central e o reflexo palpebral persiste; com opioides a pupila do cão contrai e a do gato dilata. Use sempre vários sinais juntos e os números do monitor.</p>
+   </div>
+  </div>
+  <div class="qz" id="gq"></div>
+ </div>
+</section>
+
+<section id="v-monitor" class="view band">
+ <div class="wrap stage">
+  <div><h2>Monitor e intercorrências</h2><p class="lead">Cada cenário mostra o monitor como ele aparece na sala. Leia as curvas e os números, dê o diagnóstico e escolha a conduta. Os traçados são esquemáticos, para treinar o reconhecimento.</p></div>
+  <div class="ic"><div class="icl" id="icl"></div><div id="icb" class="stage"></div></div>
+ </div>
+</section>
+
+<section id="v-manutencao" class="view band">
+ <div class="wrap stage">
+  <div><h2>Manutenção anestésica</h2><p class="lead">Calcule fluxos, balão e ventilação para o seu paciente, veja como a medicação pré-anestésica e o estado do paciente mudam a CAM, e monte infusões contínuas. Valores de referência para estudo; ajuste sempre pelo monitor e pelo plano anestésico.</p></div>
+  <div class="two">
+   <div class="card stage" style="gap:12px">
+    <h3>Calculadora do paciente</h3>
+    <div class="row"><label class="opt" style="flex:1"><input type="radio" name="mc-sp" id="mc-cao" value="cao" data-mc="sp" checked>Cão</label><label class="opt" style="flex:1"><input type="radio" name="mc-sp" id="mc-gato" value="gato" data-mc="sp">Gato</label></div>
+    <label for="mc-kg" class="note">Peso (kg)</label><input type="number" id="mc-kg" data-mc="kg" min="0.5" max="90" step="0.1" value="20">
+    <div class="pt" id="mc-o"></div>
+   </div>
+   <div class="card stage" style="gap:12px">
+    <h3>Explorador da CAM</h3>
+    <div class="row"><label class="opt" style="flex:1"><input type="radio" name="mm-sp" id="mm-cao" value="cao" data-mm="sp" checked>Cão</label><label class="opt" style="flex:1"><input type="radio" name="mm-sp" id="mm-gato" value="gato" data-mm="sp">Gato</label></div>
+    <div class="row"><label class="opt" style="flex:1"><input type="radio" name="mm-ag" id="mm-iso" value="iso" data-mm="ag" checked>Isoflurano</label><label class="opt" style="flex:1"><input type="radio" name="mm-ag" id="mm-sevo" value="sevo" data-mm="ag">Sevoflurano</label></div>
+    <div><label for="mm-et" style="display:flex;justify-content:space-between;font-weight:600"><span>Concentração expirada (Et)</span><span id="mm-eto"></span></label><input type="range" id="mm-et" data-mm="et" min="0" max="5" step="0.1" value="1.3"></div>
+    <div class="opts" id="mm-f" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"></div>
+    <div id="mm-o"></div>
+   </div>
+  </div>
+  <div class="card stage" style="gap:12px">
+   <h3>Infusão contínua</h3>
+   <p class="alert" role="note" style="margin:0;font-size:.92em"><b>Atenção:</b> nunca utilizar lidocaína com vasoconstritor (epinefrina) por via sistêmica ou intravenosa. Por via IV, em bolus ou infusão contínua, use apenas lidocaína sem vasoconstritor. A apresentação com vasoconstritor é só para infiltração local.</p>
+   <div class="pt" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+    <div><small>Espécie</small><select id="mi-sp" data-mi="sp"><option value="cao">Cão</option><option value="gato">Gato</option></select></div>
+    <div><small>Peso (kg)</small><input type="number" id="mi-kg" data-mi="kg" min="0.5" step="0.1" value="20"></div>
+    <div><small>Fármaco</small><select id="mi-d" data-mi="d"></select></div>
+    <div><small id="mi-ul">Taxa</small><input type="number" id="mi-r" data-mi="r" min="0" step="any"></div>
+    <div><small>Seringa (mL)</small><input type="number" id="mi-sy" data-mi="sy" min="5" step="1" value="20"></div>
+    <div><small>Velocidade desejada na bomba (mL/h)</small><input type="number" id="mi-mlh" data-mi="mlh" min="0.5" step="0.5" value="2"></div>
+   </div>
+   <div id="mi-o"></div>
+  </div>
+  <div class="two">
+   <div><h3>Ventilação controlada</h3><div class="tw"><table class="stack"><thead><tr><th>Parâmetro</th><th>Ponto de partida</th></tr></thead><tbody id="mv-t"></tbody></table></div></div>
+   <div><h3>Ficha anestésica</h3><div class="tw"><table class="stack"><thead><tr><th>Registrar</th><th>Frequência</th></tr></thead><tbody id="mr-t"></tbody></table></div></div>
+  </div>
+  <div class="qz" id="mtq"></div>
+ </div>
+</section>
+
+<section id="v-local" class="view band">
+ <div class="wrap stage">
+  <div><h2>Anestesia local e locorregional</h2><p class="lead">Clique em um ponto do cão para ver o bloqueio: indicação, referência anatômica, volume e complicações. Depois confira a dose total na calculadora; em bloqueios combinados as doses somam.</p></div>
+  <div class="ex">
+   <div>
+    <svg id="dog" viewBox="0 10 1530 1000" role="group" aria-label="Silhueta de cão em vista lateral com os locais dos bloqueios">
+     <ellipse cx="770" cy="985" rx="620" ry="16" fill="#000" opacity=".1"/>
+     <path class="dogs" d="M358 989C361 988 363 988 368 990C375 992 388 991 397 988C403 986 404 985 414 974C426 961 427 959 429 943C430 931 432 921 438 904C444 883 447 875 451 871C457 866 458 861 455 840C451 818 450 783 452 753C457 696 472 618 480 613C481 613 491 613 504 613C559 612 611 601 696 574C808 538 858 526 897 526C912 526 923 527 933 531C945 535 945 534 948 551C954 578 960 597 975 627C987 650 992 660 1004 674C1038 719 1072 776 1078 798C1084 820 1082 846 1073 877C1066 903 1058 914 1046 916C1033 919 1028 922 1017 937C1008 949 1006 954 1010 958C1012 960 1013 960 1015 960C1016 959 1018 960 1020 961C1024 964 1036 965 1044 963C1049 962 1050 962 1052 963C1056 965 1073 965 1084 962C1101 958 1109 949 1112 933C1115 910 1138 830 1149 804C1156 786 1156 780 1145 764C1139 756 1133 743 1129 732C1125 723 1120 704 1120 703C1120 702 1122 705 1125 708C1131 716 1145 731 1162 746C1180 763 1184 767 1189 775C1213 810 1233 868 1233 902C1233 914 1231 916 1220 919C1213 921 1210 922 1205 927C1195 937 1187 950 1187 955C1187 958 1191 961 1194 961C1195 961 1197 962 1198 963C1202 965 1213 966 1220 964C1224 963 1225 963 1229 965C1234 967 1248 966 1259 963C1276 959 1281 953 1285 934C1288 920 1287 915 1281 882C1266 814 1265 810 1264 784C1263 757 1262 756 1243 739C1215 716 1199 692 1178 646C1167 621 1167 614 1178 590C1193 559 1197 542 1199 506C1201 469 1197 444 1185 418C1183 415 1182 412 1183 412C1184 412 1195 428 1198 433C1200 437 1205 447 1208 455C1218 479 1226 495 1234 503C1236 505 1239 509 1242 511C1249 519 1261 530 1263 530C1264 530 1265 530 1265 531C1267 533 1278 541 1280 541C1281 542 1285 544 1288 546C1291 548 1296 551 1298 552C1300 553 1307 557 1314 560C1331 568 1354 576 1374 580C1396 584 1409 585 1429 584C1446 583 1452 582 1454 581C1454 581 1457 580 1460 580C1467 579 1478 575 1478 573C1479 573 1480 572 1481 572C1483 572 1493 567 1493 566C1494 565 1495 564 1497 564C1509 561 1505 551 1490 544C1481 540 1474 539 1450 534C1389 523 1365 513 1324 479C1300 459 1287 445 1245 396C1195 340 1149 307 1087 287C1044 272 1012 268 957 268C909 268 884 270 800 282C738 292 706 295 669 294C622 292 582 285 555 273C541 267 532 264 518 260C504 256 479 243 464 230C453 221 447 214 427 186C418 173 407 157 401 150L392 138L379 151C366 165 371 159 388 140C399 128 403 121 403 114C403 106 399 100 379 85C367 76 354 63 341 50C331 39 325 36 309 34C302 33 296 32 290 29C268 21 245 20 209 27C182 32 177 34 147 57C121 77 121 77 120 92C120 103 120 105 115 111C112 115 107 117 89 124C69 132 55 138 46 144C42 146 35 149 31 151C15 157 10 168 19 178C20 179 21 182 21 183C21 186 23 191 27 195C28 197 31 201 32 204C37 215 49 225 58 225C60 225 65 226 69 227C82 230 96 231 108 227C113 226 109 228 102 231C99 232 93 233 89 234C74 236 64 246 58 263C52 282 63 291 76 278L79 274L85 277C99 284 122 282 137 274C139 274 144 271 150 270C155 268 162 264 165 262C176 255 186 254 195 258C206 264 212 276 217 304C221 325 224 332 236 358C250 386 252 391 251 411C250 447 251 455 253 464C263 498 282 534 305 566C310 572 314 582 316 595C321 616 331 719 329 722C329 723 328 747 328 776C327 834 327 836 320 862C315 883 306 898 298 901C296 902 291 902 286 903C275 904 270 907 257 920C248 929 246 931 245 935C243 941 245 944 251 944C253 944 255 945 257 946C261 949 273 950 280 949C285 948 287 948 290 949C297 951 322 949 329 945C331 945 336 940 342 934C351 925 352 924 353 918C357 899 365 877 371 874C376 871 378 866 380 855C382 837 385 826 385 834C385 836 386 844 387 851C389 871 386 890 379 914C375 926 369 936 364 940C363 941 357 943 352 944C347 946 341 948 339 949C334 952 319 968 317 973C313 980 315 986 322 986C324 986 326 987 327 988C332 991 349 992 358 989Z"/>
+     <g id="dog-p"></g>
+    </svg>
+    <div class="chips" id="lbc"></div>
+   </div>
+   <aside class="card" id="lbp" aria-live="polite"></aside>
+  </div>
+  <p class="alert" role="note" style="margin:0"><b>Atenção:</b> nunca utilizar lidocaína com vasoconstritor (epinefrina) por via sistêmica ou intravenosa. Por via IV, em bolus ou infusão contínua, use apenas lidocaína sem vasoconstritor. A apresentação com vasoconstritor é só para infiltração local.</p>
+  <div class="two">
+   <div class="card stage" style="gap:12px">
+    <h3>Calculadora de dose total</h3>
+    <div class="row"><label class="opt" style="flex:1"><input type="radio" name="la-sp" id="la-cao" value="cao" data-la="sp" checked>Cão</label><label class="opt" style="flex:1"><input type="radio" name="la-sp" id="la-gato" value="gato" data-la="sp">Gato</label></div>
+    <label for="la-kg" class="note">Peso (kg)</label><input type="number" id="la-kg" data-la="kg" min="0.5" step="0.1" value="10">
+    <div id="la-rows" class="stage" style="gap:8px"></div>
+    <div id="la-o"></div>
+   </div>
+   <div class="stage" style="gap:14px">
+    <div><h3>Anestésicos locais</h3><div class="tw"><table class="stack"><thead><tr><th>Fármaco</th><th>Início</th><th>Duração</th><th>Máximo cão</th><th>Máximo gato</th></tr></thead><tbody id="la-t"></tbody></table></div></div>
+    <div class="card"><h3>Intoxicação por anestésico local</h3><p>Os sinais neurológicos aparecem antes dos cardiovasculares: sedação, contrações musculares, tremores e convulsões; depois bradicardia, hipotensão, arritmias e parada. Sob anestesia geral os sinais neurológicos ficam mascarados, e a primeira pista pode ser cardiovascular.</p><p style="margin:0"><b>Conduta:</b> parar a injeção, O₂ e ventilação, benzodiazepínico para convulsões, suporte cardiovascular e emulsão lipídica a 20% (1,5 mL/kg IV em bolus, depois 0,25 mL/kg/min). Gatos e pacientes pequenos são os que mais facilmente ultrapassam a dose.</p></div>
+   </div>
+  </div>
+  <div class="qz" id="laq"></div>
+ </div>
+</section>
+
+<section id="v-recuperacao" class="view band">
+ <div class="wrap stage">
+  <div><h2>Recuperação pós-anestésica</h2><p class="lead">Acompanhe um paciente da extubação até a alta da sala de recuperação. Em cada avaliação, leia os parâmetros, pontue a dor com a escala validada para a espécie e escolha as condutas. Pacientes fictícios.</p></div>
+  <div class="case" id="rcl"></div>
+  <div id="rcb" class="stage"></div>
+  <div class="two">
+   <div class="card"><h3>Critérios de extubação</h3><p>Reflexo de deglutição presente (gatos: aos primeiros sinais, para evitar laringoespasmo; braquicefálicos: o mais tarde possível, quando já levantam a cabeça), balonete desinsuflado, sonda desamarrada e língua tracionada em braquicefálicos.</p><h3>Critérios de alta da sala de recuperação</h3><p style="margin:0">Consciente e em decúbito esternal ou em estação; temperatura de 37,5 °C ou mais; FC, FR e pressão estáveis; SpO₂ de 95% ou mais em ar ambiente; mucosas róseas; dor abaixo do limiar da escala; sem sangramento na ferida.</p></div>
+   <div><h3>Escalas de dor</h3><div class="tw"><table class="stack"><thead><tr><th>Escala</th><th>Espécie</th><th>Itens</th><th>Resgate analgésico</th></tr></thead><tbody>
+    <tr><td>Glasgow composta, forma reduzida (CMPS-SF)</td><td>Cão</td><td>Vocalização, atenção à ferida, mobilidade, resposta ao toque, atitude e postura</td><td>6 ou mais de 24 (5 ou mais de 20 sem avaliar a mobilidade)</td></tr>
+    <tr><td>Escala de caretas felina (Feline Grimace Scale)</td><td>Gato</td><td>Orelhas, aperto orbital, tensão do focinho, bigodes e cabeça, de 0 a 2 cada</td><td>4 ou mais de 10</td></tr>
+   </tbody></table></div><p class="note" style="margin-top:8px">Avalie a dor só quando o paciente estiver acordado o bastante para interagir. Reavalie de 30 a 60 minutos após cada resgate.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="v-simulacao" class="view band">
+ <div class="wrap">
+  <ol class="steps" id="steps"></ol>
+  <div id="stage" class="stage"></div>
+ </div>
+</section>
+
+<section id="v-referencia" class="view band">
+ <div class="wrap stage">
+  <div>
+   <h2>Referência rápida</h2>
+   <p class="lead">Valores resumidos para estudo e para a simulação. Antes de usar na clínica, confira com a literatura atual e com o docente responsável.</p>
+  </div>
+  <div>
+   <h3>Fármacos usados na simulação</h3>
+   <div class="tw"><table class="stack"><thead><tr><th>Fármaco</th><th>Cão</th><th>Gato</th><th>Apresentação</th></tr></thead><tbody id="tdr"></tbody></table></div>
+   <p class="alert" role="note" style="margin:12px 0 0"><b>Atenção:</b> nunca utilizar lidocaína com vasoconstritor (epinefrina) por via sistêmica ou intravenosa. Por via IV, em bolus ou infusão contínua, use apenas lidocaína sem vasoconstritor. A apresentação com vasoconstritor é só para infiltração local.</p>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Alvos no paciente anestesiado</h3>
+    <div class="tw"><table class="stack"><thead><tr><th>Parâmetro</th><th>Cão</th><th>Gato</th></tr></thead><tbody id="tpa"></tbody></table></div>
+   </div>
+   <div>
+    <h3>Circuito, fluxo e material</h3>
+    <div class="tw"><table class="stack"><thead><tr><th>Item</th><th>Orientação</th></tr></thead><tbody id="tci"></tbody></table></div>
+   </div>
+  </div>
+  <div>
+   <h3>Classificação ASA</h3>
+   <div class="tw"><table class="stack"><thead><tr><th>Classe</th><th>Descrição</th><th>Exemplo</th></tr></thead><tbody id="tasa"></tbody></table></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap"><p>Protótipo didático para ensino de graduação em anestesiologia veterinária. O modelo fisiológico e os traçados são simplificados e servem para treinar o raciocínio, não para orientar doses em pacientes reais.</p></div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(x,d=1)=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const shuf=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
+
+/* ================= equipamentos ================= */
+const EQ={
+ cil:{n:'Cilindro de oxigênio',f:'Reserva de O₂ medicinal (no Brasil, cilindro verde). O regulador reduz a alta pressão do cilindro para a pressão de trabalho do aparelho. Em hospitais, a fonte principal costuma ser a rede canalizada e o cilindro fica como reserva.',c:'Abrir a válvula e ler o manômetro: a pressão é proporcional ao conteúdo (cerca de 150 a 200 kgf/cm² quando cheio, conforme o modelo). Com menos de um quarto da carga, trocar antes do procedimento. Conferir vazamentos no regulador e na mangueira.',e:'Começar a anestesia com o cilindro quase vazio: o fluxo cai no meio da cirurgia e o paciente fica sem oxigênio e sem anestésico.'},
+ fluxo:{n:'Fluxômetro',f:'Controla e mostra o fluxo de gás fresco, em L/min, que segue para o vaporizador e o circuito.',c:'Abrir e fechar o controle: o flutuador deve subir e descer livremente. Ler no centro da esfera, ou na borda superior do flutuador cilíndrico. Conferir se o tubo de vidro não está trincado.',e:'Fluxo baixo demais em circuito sem reinalação (o paciente reinala CO₂) ou fluxo alto a cirurgia toda no circuito circular (desperdício de anestésico e poluição da sala).'},
+ vap:{n:'Vaporizador calibrado',f:'Transforma o anestésico líquido em vapor e entrega uma concentração precisa, em % de volume, no gás fresco. É específico para um agente: isoflurano (cor roxa) ou sevoflurano (amarela). Fica fora do circuito respiratório.',c:'Conferir o agente no rótulo, o nível do líquido entre as marcas, a tampa de enchimento fechada e o encaixe travado. O dial deve girar a partir do zero.',e:'Encher com o agente errado, deixar o dial aberto ao desligar o aparelho, ou esquecer de abrir o vaporizador depois da intubação (o paciente acorda quando o propofol acaba).'},
+ cal:{n:'Canister de cal sodada',f:'Absorve o CO₂ exalado no circuito circular, o que permite reaproveitar o gás e trabalhar com fluxos baixos.',c:'Observar o indicador: os grânulos passam de brancos a violeta quando esgotados. A cor pode voltar ao branco em repouso, por isso registre data e horas de uso. Grânulos esgotados ficam duros; os novos se esfarelam entre os dedos.',e:'Usar cal esgotada: o CO₂ inspirado sobe (a linha de base do capnograma não volta a zero) e o paciente fica hipercápnico.'},
+ apl:{n:'Válvula APL (pop-off)',f:'Válvula de alívio de pressão ajustável. Aberta, deixa o excesso de gás sair para a exaustão e mantém baixa a pressão do circuito.',c:'Deve ficar aberta durante a respiração espontânea. Fecha-se só no teste de vazamento e por instantes para dar um movimento respiratório manual, reabrindo logo em seguida.',e:'Esquecer a válvula fechada: a pressão no circuito sobe, reduz o retorno venoso, causa hipotensão e pode romper alvéolos (barotrauma).'},
+ mano:{n:'Manômetro do circuito',f:'Mostra a pressão nas vias aéreas, em cmH₂O.',c:'Com a APL aberta deve marcar perto de zero. Na ventilação manual, insuflar até cerca de 15 a 20 cmH₂O em cães e 10 a 15 cmH₂O em gatos com pulmões saudáveis.',e:'Comprimir o balão sem olhar o manômetro e gerar pressões excessivas.'},
+ balao:{n:'Balão reservatório',f:'Reservatório de gás para a inspiração. Permite observar a respiração e ventilar o paciente manualmente.',c:'Escolher o tamanho por cerca de 60 a 90 mL/kg (aproximadamente seis vezes o volume corrente). Inspecionar se há furos.',e:'Balão pequeno demais colapsa na inspiração; grande demais dificulta ver a respiração e ventilar.'},
+ circ:{n:'Circuito respiratório e peça Y',f:'Leva o gás ao paciente. O circuito circular (com reinalação, válvulas unidirecionais e cal sodada) é usado em geral acima de cerca de 7 kg. Abaixo disso usam-se sistemas sem reinalação (Baraka, Bain), que exigem fluxos altos.',c:'Conferir as válvulas unidirecionais, as traqueias sem furos e a peça Y. Teste de vazamento: fechar a APL, ocluir a peça Y, encher até 30 cmH₂O e ver se a pressão se mantém.',e:'Circuito circular em paciente muito pequeno (mais resistência e espaço morto) ou circuito sem reinalação com fluxo insuficiente.'},
+ flush:{n:'Botão de flush de O₂',f:'Libera O₂ puro em fluxo muito alto (cerca de 35 a 75 L/min), sem passar pelo fluxômetro nem pelo vaporizador.',c:'Testar com o circuito desconectado do paciente: o balão enche em poucos segundos.',e:'Acionar o flush com o paciente em circuito sem reinalação ou com a APL fechada: risco de barotrauma. O flush também dilui o anestésico do circuito.'},
+ monitor:{n:'Monitor multiparamétrico',f:'Mostra ECG e frequência cardíaca, SpO₂ com curva pletismográfica, capnografia (EtCO₂), pressão arterial (não invasiva ou invasiva) e temperatura.',c:'Conectar os sensores antes da indução, configurar espécie e limites de alarme e usar manguito de largura adequada (cerca de 40% da circunferência do membro).',e:'Confiar num número isolado sem olhar a curva: SpO₂ sem boa onda pletismográfica ou pressão medida com manguito errado dão valores falsos.'},
+ intub:{n:'Material de intubação',f:'Laringoscópio e lâminas, sondas endotraqueais com balonete, seringa para o balonete, fita ou gaze para fixar e lidocaína tópica para a laringe dos gatos.',c:'Testar a luz do laringoscópio. Separar três sondas (a estimada, uma acima e uma abaixo), testar o balonete e medir o comprimento até a entrada do tórax.',e:'Sonda longa demais (mais espaço morto ou intubação de um brônquio) ou balonete superinsuflado (lesão traqueal, principalmente em gatos).'},
+ fluido:{n:'Fluidoterapia e bomba de infusão',f:'Mantém o acesso venoso e infunde cristaloide durante a anestesia com taxa controlada.',c:'Conferir o cateter pérvio, o equipo sem bolhas e a taxa programada na bomba.',e:'Taxas altas de rotina (sobrecarga de volume, sobretudo em gatos) ou ficar sem acesso venoso numa emergência.'}
+};
+const EQK=Object.keys(EQ);
+
+/* ================= avaliação pré-anestésica ================= */
+const EXI=[['hist','Histórico'],['insp','Inspeção e escore corporal'],['card','Coração e pulso'],['pulm','Pulmões e respiração'],['muc','Mucosas e TPC'],['hid','Hidratação'],['temp','Temperatura'],['lab','Exames complementares']];
+const RK={hipot:'Hipotensão',hipoterm:'Hipotermia',arr:'Arritmias',hipov:'Hipoventilação ou via aérea difícil',asp:'Regurgitação e aspiração',hipogl:'Hipoglicemia',vol:'Sobrecarga de volume',hem:'Hemorragia e anemia',farm:'Metabolização ou excreção reduzida de fármacos'};
+const EVC=[
+ {k:'v1',tit:'Cadela, 3 anos, 20 kg',proc:'Ovariohisterectomia eletiva',asa:'I',e:false,need:['hipot','hipoterm'],ok:['hipov'],
+  x:{hist:'Sem doenças prévias, vacinação e vermifugação em dia, sem medicações. Jejum alimentar de 8 h.',insp:'Alerta e ativa. Escore corporal 5/9.',card:'FC 100 bpm, ritmo regular, sem sopros. Pulso femoral forte e sincrônico.',pulm:'FR 24 mpm, sem ruídos anormais.',muc:'Róseas e úmidas, TPC menor que 2 s.',hid:'Turgor cutâneo normal.',temp:'38,6 °C',lab:'Hemograma, ureia, creatinina, ALT e albumina dentro da referência.'},
+  why:'Animal hígido em cirurgia eletiva: ASA I. Mesmo assim, toda anestesia inalatória traz hipotensão por vasodilatação e perda de calor.'},
+ {k:'v2',tit:'Gato, 1 ano e meio, 4 kg',proc:'Orquiectomia eletiva',asa:'I',e:false,need:['hipoterm','hipov'],ok:['hipot'],
+  x:{hist:'Sem doenças prévias, vacinado. Jejum alimentar de 6 h.',insp:'Alerta, agitado no consultório. Escore corporal 5/9.',card:'FC 180 bpm (estresse do exame), ritmo regular, sem sopro.',pulm:'FR 28 mpm, sem ruídos anormais.',muc:'Róseas, TPC menor que 2 s.',hid:'Normohidratado.',temp:'38,5 °C',lab:'Hematócrito 36% e proteína total 7,0 g/dL.'},
+  why:'Gato hígido: ASA I. Pela massa pequena, perde calor rápido; a laringe do gato tende a espasmo na intubação.'},
+ {k:'v3',tit:'Labrador, 9 anos, 42 kg',proc:'Profilaxia dentária',asa:'II',e:false,need:['hipov','hipot'],ok:['hipoterm','asp'],
+  x:{hist:'Sedentário, ronca ao dormir, sem outras queixas. Jejum de 10 h.',insp:'Escore corporal 8/9, acúmulo de gordura cervical e abdominal.',card:'FC 90 bpm, ritmo sinusal, sem sopros. Pulso forte.',pulm:'FR 30 mpm, ofegante ao menor esforço; sem ruídos anormais.',muc:'Róseas, TPC menor que 2 s.',hid:'Normohidratado.',temp:'38,4 °C',lab:'Hemograma normal; colesterol e triglicérides discretamente altos; T4 normal.'},
+  why:'Obesidade é doença sistêmica leve: ASA II. A gordura torácica e abdominal reduz a complacência e favorece hipoventilação; calcule doses pelo peso magro.'},
+ {k:'v4',tit:'Gata, 14 anos, 3,2 kg',proc:'Exodontias por doença periodontal',asa:'III',e:false,need:['arr','vol','farm'],ok:['hipoterm','hipot','hipov'],
+  x:{hist:'Perda de peso há 4 meses apesar de muito apetite, vômitos ocasionais, poliúria. Sem tratamento.',insp:'Magra (escore 3/9), pelame desgrenhado, hiperativa. Nódulo cervical palpável.',card:'FC 240 bpm, ritmo de galope, sopro sistólico 2/6.',pulm:'FR 36 mpm, sem ruídos anormais.',muc:'Róseas, TPC menor que 2 s.',hid:'Desidratação leve, cerca de 5%.',temp:'39,0 °C',lab:'T4 total muito elevado; ALT aumentada; creatinina normal (pode estar mascarada); pressão sistólica 180 mmHg.'},
+  why:'Hipertireoidismo não controlado, com cardiopatia secundária: ASA III. Risco de arritmias, de sobrecarga de volume e de doença renal mascarada. O ideal é estabilizar antes de um procedimento eletivo.'},
+ {k:'v5',tit:'Cadela, 8 anos, 25 kg',proc:'Ovariohisterectomia terapêutica',asa:'III',e:true,need:['hipot','farm','arr'],ok:['hipogl','hipoterm','asp','hem'],
+  x:{hist:'Cio há 6 semanas. Há 4 dias apatia, anorexia, poliúria, polidipsia e secreção vaginal purulenta. Vomitou ontem.',insp:'Apática, abdômen levemente distendido, secreção vaginal purulenta.',card:'FC 140 bpm, ritmo regular; pulso femoral moderado.',pulm:'FR 32 mpm, sem ruídos anormais.',muc:'Congestas, TPC de 2 s.',hid:'Desidratação de cerca de 7%: turgor reduzido, mucosas secas.',temp:'39,8 °C',lab:'Leucocitose de 38.000/µL com desvio à esquerda; ureia e creatinina aumentadas; glicemia 72 mg/dL; Ht 33%.'},
+  why:'Piometra com doença sistêmica grave mas estável: ASA III, urgência (E). Corrigir a desidratação antes da indução; sepse e azotemia aumentam o risco de hipotensão, arritmias e acúmulo de fármacos.'},
+ {k:'v6',tit:'Pastor-alemão, 6 anos, 40 kg',proc:'Correção de dilatação-vólvulo gástrico',asa:'IV',e:true,need:['hipot','arr','asp','hipov'],ok:['hipoterm','hem','farm'],
+  x:{hist:'Comeu muito e correu. Há 3 h tenta vomitar sem sucesso, saliva e está inquieto.',insp:'Abdômen cranial muito distendido e timpânico, dor, ansiedade.',card:'FC 180 bpm, pulso fraco; complexos ventriculares prematuros no ECG.',pulm:'FR 48 mpm, respiração superficial.',muc:'Pálidas, TPC de 3 s.',hid:'Extremidades frias; desidratação de cerca de 8%.',temp:'37,6 °C',lab:'Lactato 6,5 mmol/L; pressão sistólica 75 mmHg; hipocalemia leve.'},
+  why:'Choque com risco de vida constante: ASA IV, emergência (E). Descompressão gástrica, fluidos e lidocaína antes; o estômago distendido restringe a ventilação e aumenta o risco de aspiração.'},
+ {k:'v7',tit:'Gato, 2 anos, 4 kg',proc:'Herniorrafia diafragmática',asa:'IV',e:true,need:['hipov','hipot','hipoterm'],ok:['arr','asp','vol','hem'],
+  x:{hist:'Atropelado há 6 h. Piora progressiva da respiração.',insp:'Postura ortopneica, respiração abdominal com boca aberta, abrasões nos membros.',card:'FC 220 bpm, bulhas abafadas à esquerda.',pulm:'FR 64 mpm, sons respiratórios ausentes em metade do tórax esquerdo; borborigmos no tórax.',muc:'Pálidas e levemente cianóticas, TPC de 2,5 s.',hid:'Normohidratado.',temp:'37,2 °C',lab:'SpO₂ 88% em ar ambiente; radiografia com alças intestinais no tórax; Ht 30%.'},
+  why:'Insuficiência respiratória grave: ASA IV, emergência. Pré-oxigenar, induzir e intubar rapidamente e estar pronto para ventilar com pressão positiva.'},
+ {k:'v8',tit:'Cão, 11 anos, 30 kg',proc:'Esplenectomia de emergência',asa:'V',e:true,need:['hipot','hem','arr'],ok:['hipoterm','hipov','farm','asp','hipogl'],
+  x:{hist:'Colapso súbito em casa há 1 h. Massa esplênica conhecida, sem tratamento.',insp:'Em decúbito lateral, quase não responde, abdômen distendido com onda de líquido.',card:'FC 200 bpm, pulso femoral quase imperceptível, taquicardia ventricular intermitente.',pulm:'FR 50 mpm, superficial.',muc:'Brancas, TPC acima de 3 s.',hid:'Extremidades frias.',temp:'36,4 °C',lab:'Ht 12%; lactato 9 mmol/L; pressão sistólica 50 mmHg apesar de dois bolus de cristaloide; abdominocentese com sangue que não coagula.'},
+  why:'Moribundo, sem expectativa de sobreviver sem a cirurgia: ASA V, emergência. Transfusão, fármacos de mínimo efeito cardiovascular e equipe preparada para RCP.'}
+];
+const ASA=[['I','Paciente saudável','Castração eletiva em animal hígido'],['II','Doença sistêmica leve','Obesidade, dermatopatia, fratura sem choque'],['III','Doença sistêmica grave','Anemia, febre, desidratação moderada, cardiopatia compensada'],['IV','Doença grave com risco de vida constante','Sepse, choque, insuficiência cardíaca descompensada'],['V','Moribundo, pouca chance de sobreviver sem a cirurgia','Hemoabdômen com choque refratário']];
+const evNew=()=>({seen:{},asa:'',e:false,risk:{},done:false});
+function evScore(v,st){
+ const seen=EXI.filter(([k])=>st.seen[k]).length;
+ const asaOk=st.asa===v.asa&&st.e===v.e;
+ const hit=v.need.filter(k=>st.risk[k]).length,wrong=Object.keys(st.risk).filter(k=>st.risk[k]&&!v.need.includes(k)&&!v.ok.includes(k)).length;
+ return {seen,asaOk,asaClass:st.asa===v.asa,hit,wrong,rf:cl((hit-wrong*.5)/v.need.length,0,1)};
+}
+function evHtml(v,st){
+ const R=st.done?evScore(v,st):null;
+ return `<div class="card"><h3>${v.tit} · ${v.proc}</h3><p class="note" style="margin:0">Clique em cada item para examinar. ${EXI.filter(([k])=>st.seen[k]).length} de ${EXI.length} examinados.</p></div>
+ <div class="exm">${EXI.map(([k,n])=>`<button type="button" data-act="ev-see" data-k="${k}" class="${st.seen[k]?'seen':''}"><b>${n}</b><span>${st.seen[k]?v.x[k]:'Examinar'}</span></button>`).join('')}</div>
+ <div class="two"><div><h4>Classificação ASA</h4><div class="opts">${ASA.map(a=>`<label class="opt ${R&&a[0]===v.asa?'g':R&&st.asa===a[0]?'r':''}"><input type="radio" name="asa-${v.k}" id="asa-${v.k}-${a[0]}" data-act="ev-asa" value="${a[0]}" ${st.asa===a[0]?'checked':''} ${st.done?'disabled':''}><span><b>ASA ${a[0]}</b> · ${a[1]}</span></label>`).join('')}
+ <label class="opt ${R?(v.e?'g':st.e?'r':''):''}"><input type="checkbox" id="asae-${v.k}" data-act="ev-e" ${st.e?'checked':''} ${st.done?'disabled':''}><span><b>E</b> · procedimento de emergência ou urgência</span></label></div></div>
+ <div><h4>Riscos principais para esta anestesia</h4><div class="opts">${Object.entries(RK).map(([k,n])=>`<label class="opt ${R?(v.need.includes(k)?'g':st.risk[k]&&!v.ok.includes(k)?'r':''):''}"><input type="checkbox" id="rk-${v.k}-${k}" data-act="ev-risk" data-k="${k}" ${st.risk[k]?'checked':''} ${st.done?'disabled':''}>${n}</label>`).join('')}</div></div></div>
+ ${R?`<div class="card"><h4 style="margin-top:0">${R.asaOk?'<span class="ok">Classificação correta</span>':'<span class="bad">Classificação esperada: ASA '+v.asa+(v.e?' E':'')+'</span>'}</h4><p>${v.why}</p><p>Riscos essenciais: <b>${v.need.map(k=>RK[k]).join(', ')}</b>. Você marcou ${R.hit} de ${v.need.length}${R.wrong?`, e ${R.wrong} pouco relevante${R.wrong>1?'s':''} para este caso`:''}. Exame físico: ${R.seen} de ${EXI.length} itens.</p></div>`:''}`;
+}
+function evAct(a,b,st){
+ if(a==='ev-see'){st.seen[b.dataset.k]=true;return 1}
+ if(a==='ev-asa'){st.asa=b.value;return 1}
+ if(a==='ev-e'){st.e=b.checked;return 1}
+ if(a==='ev-risk'){st.risk[b.dataset.k]=b.checked;return 1}
+ return 0;
+}
+
+/* ================= Guedel ================= */
+const GD=[
+ {n:'Estágio I',s:'Analgesia e desorientação',r:[.45,9,.1,0,0],ey:0,pu:.35,olho:'Central, movimentos voluntários',pup:'Normal, reage à luz',pal:'Presente',cor:'Presente',lar:'Presente',ton:'Normal',cv:'FC normal ou alta (medo)',o:'Consciente e desorientado; pode urinar ou defecar. Vai até a perda da consciência.'},
+ {n:'Estágio II',s:'Excitação ou delírio',r:[.85,8,.75,0,0],ey:0,pu:.62,olho:'Central, nistagmo',pup:'Dilatada',pal:'Exacerbado',cor:'Presente',lar:'Exacerbado: risco de vômito e laringoespasmo',ton:'Aumentado',cv:'Taquicardia, hipertensão, arritmias',o:'Respiração irregular, apneia ou hiperventilação, vocalização e pedalagem. Deve ser atravessado rápido na indução; reaparece na recuperação.'},
+ {n:'Estágio III, plano 1',s:'Anestesia leve',r:[.85,6,.05,0,0],ey:.5,pu:.3,olho:'Rotacionando ventralmente, nistagmo cessa',pup:'Contraindo',pal:'Presente, diminuindo',cor:'Presente',lar:'Deglutição desaparece: permite intubar',ton:'Presente',cv:'Estável',o:'Respiração regular e profunda, torácica e abdominal. Ainda responde ao estímulo cirúrgico.'},
+ {n:'Estágio III, plano 2',s:'Plano cirúrgico',r:[.62,6,.03,0,0],ey:.95,pu:.4,olho:'Rotacionado ventromedialmente, terceira pálpebra visível',pup:'Moderada',pal:'Discreto ou ausente',cor:'Presente',lar:'Ausente',ton:'Reduzido',cv:'Estável, leve queda da pressão',o:'Plano ideal para a maioria das cirurgias: respiração regular, sem resposta à incisão.'},
+ {n:'Estágio III, plano 3',s:'Anestesia profunda',r:[.38,5,.05,.35,0],ey:.25,pu:.62,olho:'Volta ao centro',pup:'Dilatando',pal:'Ausente',cor:'Lento',lar:'Ausente',ton:'Flácido',cv:'Hipotensão, FC menor',o:'Respiração superficial, mais abdominal, com pausa após a inspiração. Reduza o anestésico.'},
+ {n:'Estágio III, plano 4',s:'Paralisia intercostal',r:[.32,5,.45,.2,1],ey:0,pu:.82,olho:'Central, córnea seca',pup:'Muito dilatada',pal:'Ausente',cor:'Ausente',lar:'Ausente',ton:'Flácido',cv:'Hipotensão grave, bradicardia',o:'Respiração só diafragmática e espasmódica, com tração traqueal. Risco iminente de parada: feche o vaporizador e ventile.'},
+ {n:'Estágio IV',s:'Paralisia bulbar',r:[0,1,0,0,0],ey:0,pu:.96,olho:'Central, sem brilho',pup:'Midríase total, sem reflexo à luz',pal:'Ausente',cor:'Ausente',lar:'Ausente',ton:'Flácido',cv:'Colapso circulatório, parada',o:'Apneia e parada. Emergência: feche o vaporizador, O₂ a 100%, ventilação e reanimação cardiopulmonar.'}
+];
+const GSH=['I','II','III-1','III-2','III-3','III-4','IV'];
+const gIdx=D=>D<.3?0:D<.7?1:D<.95?2:D<1.3?3:D<1.6?4:D<2.1?5:6;
+const GB=[.3,.7,.95,1.3,1.6,2.1];
+function rnd(seed){let s=seed*9301+49297;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+function respPath(i,w,h){
+ const [a,n,irr,pause,jerk]=GD[i].r,R=rnd(i+3),mid=h*.78;
+ if(!a)return `M0 ${mid}H${w}`;
+ let x=0,d=`M0 ${mid}`;const bw=w/n;
+ while(x<w-2){const ww=bw*(1-irr*.5+R()*irr),aa=a*(1-irr*.6+R()*irr*.9)*h*.72,ins=ww*(.38-pause*.15),pz=ww*pause;
+  if(jerk){d+=` L${x+ins*.4} ${mid-aa*.7} L${x+ins*.55} ${mid-aa*.3} L${x+ins} ${mid-aa}`}else d+=` L${x+ins} ${mid-aa}`;
+  d+=` L${x+ins+pz} ${mid-aa*.95} L${Math.min(w,x+ww)} ${mid}`;x+=ww}
+ return d;
+}
+function eyeSvg(i,lbl=true){
+ const g=GD[i],dy=g.ey*24,pr=6+g.pu*16,dry=i>=5;
+ return `<svg class="eye" viewBox="0 0 200 110" role="img" aria-label="Olho: ${g.olho}; pupila: ${g.pup}"><defs><clipPath id="ec${i}${lbl?'a':'b'}"><path d="M12 55Q100-8 188 55Q100 118 12 55Z"/></clipPath></defs>
+ <path d="M12 55Q100-8 188 55Q100 118 12 55Z" fill="#f7f1ea"/>
+ <g clip-path="url(#ec${i}${lbl?'a':'b'})"><circle cx="${100-g.ey*10}" cy="${55+dy}" r="34" fill="#9a6331"/><circle cx="${100-g.ey*10}" cy="${55+dy}" r="34" fill="none" stroke="#5e3a1b" stroke-width="3"/><circle cx="${100-g.ey*10}" cy="${55+dy}" r="${pr}" fill="#0b0b0b"/>${dry?'':`<circle cx="${90-g.ey*10}" cy="${45+dy}" r="5" fill="#fff" opacity=".85"/>`}
+ ${g.ey>.6?`<path d="M12 55Q45 60 70 112L12 112Z" fill="#e9b7ae" opacity=".95"/>`:''}</g>
+ <path d="M12 55Q100-8 188 55Q100 118 12 55Z" fill="none" stroke="#3b2a20" stroke-width="5"/></svg>`;
+}
+
+/* ================= casos e fármacos ================= */
+const CASES={
+ cao:{id:'cao',esp:'cão',v:'v1',tit:'Cadela, 20 kg',proc:'Ovariohisterectomia eletiva',kg:20,mac:1.3,hr:95,rr:14,temp:38.6,cool:.035,dur:45,prop:5,tube:[9,10],tubes:[5,7,9,9.5,10,12],circ:'circ',bag:2,flow:[.5,3],fl:5,bol:10,lim:{hr:[60,140]},
+  ev:[{t:3,d:3,s:.45,m:'Cirurgião: incisão de pele.'},{t:12,d:6,s:.5,vag:1,m:'Cirurgião: tracionando o pedículo ovariano direito.'},{t:26,bleed:1,m:'Cirurgião: sangramento no pedículo ovariano. Hemorragia controlada, perda estimada de 15% da volemia.'},{t:33,obst:1,m:'Alarme do monitor: EtCO₂ subindo. Observe o formato do capnograma.'},{t:40,d:4,s:.25,m:'Cirurgião: sutura de pele.'}],o2end:20},
+ gato:{id:'gato',esp:'gato',v:'v2',tit:'Gato, 4 kg',proc:'Orquiectomia eletiva',kg:4,mac:1.6,hr:160,rr:18,temp:38.5,cool:.06,dur:24,prop:6,tube:[3.5,4],tubes:[2.5,3,3.5,4,5,6],circ:'sem',bag:.5,flow:[.8,1.5],fl:3,bol:5,lim:{hr:[100,200]},
+  ev:[{t:2,d:2,s:.4,m:'Cirurgião: incisão escrotal.'},{t:6,d:4,s:.5,vag:1,m:'Cirurgião: tração e ligadura do cordão espermático.'},{t:10,disc:1,m:'Alarme do capnógrafo: apneia. O paciente foi reposicionado na mesa.'},{t:15,d:3,s:.45,m:'Cirurgião: segundo testículo, tração do cordão.'}],o2end:12}
+};
+const DR=[
+ {k:'ace',n:'Acepromazina 0,2%',u:'mg/kg',conc:2,r:{cao:[.01,.05],gato:[.02,.05]},red:.2,cls:'Fenotiazínico (tranquilizante)'},
+ {k:'dex',n:'Dexmedetomidina 0,5 mg/mL',u:'µg/kg',conc:500,r:{cao:[2,5],gato:[5,10]},red:.25,cls:'Agonista alfa-2 (sedativo)'},
+ {k:'met',n:'Metadona 10 mg/mL',u:'mg/kg',conc:10,r:{cao:[.2,.5],gato:[.2,.3]},red:.2,cls:'Opioide (analgésico)',op:1},
+ {k:'mid',n:'Midazolam 5 mg/mL',u:'mg/kg',conc:5,r:{cao:[.1,.3],gato:[.1,.3]},red:.1,cls:'Benzodiazepínico'}
+];
+const CHK=[
+ {k:'cil',t:'Cilindro de oxigênio',f:'O manômetro do cilindro marca 20 kgf/cm². Cheio, ele marcaria cerca de 150 a 200.',ok:0,fx:'Trocar o cilindro ou ligar à rede',why:'Com cerca de 10% da carga, o O₂ acabaria durante a cirurgia.'},
+ {k:'vap',t:'Vaporizador',f:'Vaporizador de isoflurano com nível entre as marcas, tampa fechada, travado na base e dial em zero.',ok:1,fx:'Esvaziar e reabastecer',why:'Tudo conforme.'},
+ {k:'cal',t:'Cal sodada',f:'Grânulos violeta em cerca de dois terços do canister. O registro indica 14 horas de uso.',ok:0,fx:'Trocar a cal sodada',why:'Cal esgotada não absorve CO₂: o paciente reinalaria CO₂.'},
+ {k:'vaz',t:'Teste de vazamento',f:'Com a APL fechada e a peça Y ocluída, a pressão chega a 30 cmH₂O e cai para 10 cmH₂O em 10 segundos.',ok:0,fx:'Achar e corrigir o vazamento',why:'A pressão deveria se manter. Reassentar o canister, apertar as conexões e repetir o teste.'},
+ {k:'apl',t:'Válvula APL',f:'Depois do teste de vazamento, a válvula APL ficou fechada.',ok:0,fx:'Abrir a válvula APL',why:'Fechada, a pressão no circuito subiria ao conectar o paciente.'},
+ {k:'mon',t:'Monitor',f:'Monitor ligado, espécie configurada, alarmes ativos e manguito de pressão de largura adequada.',ok:1,fx:'Reconfigurar o monitor',why:'Tudo conforme.'},
+ {k:'lar',t:'Laringoscópio e sondas',f:'Luz do laringoscópio forte e branca; três sondas separadas com balonetes testados.',ok:1,fx:'Trocar pilhas e sondas',why:'Tudo conforme.'},
+ {k:'fls',t:'Flush de O₂',f:'Com o circuito desconectado do paciente, o flush enche o balão em cerca de 2 segundos.',ok:1,fx:'Chamar a manutenção',why:'Tudo conforme.'}
+];
+
+/* ================= cenários do monitor ================= */
+const IC=[
+ {k:'brady',t:'Bradicardia com alfa-2',ctx:'Cão, 18 kg, 10 min após MPA com dexmedetomidina 5 µg/kg e metadona; isoflurano 1,2%.',s:{hr:42,rr:10,etco2:40,fico2:0,map:105,spo2:97,temp:37.9,paw:2,ecg:'n',cap:'n'},
+  dx:['Bradicardia sinusal com pressão alta: efeito do alfa-2','Bloqueio atrioventricular de 3º grau','Hipotermia grave','Plano anestésico superficial'],
+  tx:['Monitorar; se houver hipotensão, reduzir o efeito do alfa-2 (atipamezol) em vez de dar anticolinérgico','Atropina IV imediatamente','Aumentar o vaporizador','Bolus de cristaloide de 20 mL/kg'],
+  ex:'Complexos normais, lentos e regulares, com pressão alta: a dexmedetomidina causa vasoconstrição e bradicardia reflexa. Anticolinérgico nessa situação pode causar taquicardia com hipertensão e aumentar muito o trabalho do coração.'},
+ {k:'bav',t:'Ondas P sem QRS',ctx:'Cão, 30 kg, durante a tração do ovário; recebeu dexmedetomidina na MPA.',s:{hr:52,rr:10,etco2:41,fico2:0,map:62,spo2:97,temp:37.8,paw:2,ecg:'bav2',cap:'n'},
+  dx:['Bloqueio atrioventricular de 2º grau','Fibrilação atrial','Complexos ventriculares prematuros','Artefato de movimento'],
+  tx:['Pedir alívio da tração e, com pressão limítrofe, usar anticolinérgico; se a pressão estiver normal, monitorar','Lidocaína sem vasoconstritor IV','Desfibrilar','Aprofundar o plano'],
+  ex:'Uma em cada três ondas P não é seguida de QRS, e a pletismografia falha no mesmo batimento. Causas comuns: alfa-2 agonistas e tônus vagal (tração de vísceras, opioides).'},
+ {k:'vpc',t:'Complexos largos',ctx:'Cão, 35 kg, esplenectomia; SpO₂ caindo e EtCO₂ alto há alguns minutos.',s:{hr:120,rr:6,etco2:62,fico2:0,map:72,spo2:89,temp:37.4,paw:2,ecg:'vpc',cap:'n'},
+  dx:['Complexos ventriculares prematuros','Bloqueio atrioventricular de 2º grau','Taquicardia sinusal','Interferência do bisturi elétrico'],
+  tx:['Corrigir a causa (ventilar, garantir O₂, avaliar plano e dor); lidocaína sem vasoconstritor IV se forem frequentes, multiformes ou com hipotensão','Atropina IV','Desligar o ECG','Aumentar o vaporizador'],
+  ex:'Complexos largos e bizarros, sem onda P, seguidos de pulso fraco na pletismografia. Causas: hipóxia, hipercapnia, dor ou plano superficial, distúrbios eletrolíticos, doença esplênica e miocárdica. Em cães, lidocaína sem vasoconstritor 2 mg/kg IV lenta.'},
+ {k:'tv',t:'Taquicardia com pressão baixa',ctx:'Cão, 40 kg, após correção de dilatação-vólvulo gástrico.',s:{hr:215,rr:14,etco2:36,fico2:0,map:48,spo2:95,temp:37.2,paw:2,ecg:'tv',cap:'n'},
+  dx:['Taquicardia ventricular','Taquicardia sinusal por dor','Fibrilação ventricular','Artefato'],
+  tx:['Lidocaína sem vasoconstritor 2 mg/kg IV lenta e corrigir hipóxia, eletrólitos e dor; reavaliar','Atropina IV','Aprofundar o plano','Apenas observar'],
+  ex:'Sequência de complexos largos e rápidos com pressão baixa: o enchimento ventricular cai. A taquicardia ventricular sustentada com hipotensão deve ser tratada.'},
+ {k:'hipo',t:'Pressão baixa',ctx:'Gata, 3,5 kg, isoflurano em 3% há 15 min, ainda sem estímulo cirúrgico.',s:{hr:140,rr:8,etco2:48,fico2:0,map:45,spo2:97,temp:37.6,paw:1,ecg:'n',cap:'n'},
+  dx:['Hipotensão por plano anestésico profundo','Hipertensão','Hemorragia aguda','Leitura normal'],
+  tx:['Reduzir o vaporizador, reavaliar o plano, bolus de cristaloide e, sem resposta, vasopressor ou inotrópico','Aumentar o vaporizador','Atropina IV','Furosemida'],
+  ex:'PAM abaixo de 60 mmHg e onda de pletismografia pequena. Os inalatórios causam vasodilatação dependente da dose: a primeira medida é reduzir a concentração.'},
+ {k:'reb',t:'Linha de base do CO₂',ctx:'Cão, 22 kg, circuito circular com fluxo de 0,5 L/min; cal em uso há 16 horas.',s:{hr:110,rr:14,etco2:56,fico2:9,map:80,spo2:97,temp:37.9,paw:2,ecg:'n',cap:'n'},
+  dx:['Reinalação de CO₂','Obstrução da sonda','Desconexão do circuito','Hiperventilação'],
+  tx:['Aumentar o fluxo de gás fresco, checar as válvulas unidirecionais e trocar a cal sodada','Ventilar mais rápido sem mexer no circuito','Reduzir o fluxo','Extubar'],
+  ex:'O CO₂ inspirado (FiCO₂) não volta a zero entre as respirações. Causas: cal esgotada, válvula unidirecional emperrada, fluxo baixo em sistema sem reinalação ou espaço morto excessivo.'},
+ {k:'obs',t:'Capnograma inclinado',ctx:'Gato, 4 kg, sonda de 3,5 mm; o pescoço foi flexionado para o posicionamento.',s:{hr:190,rr:20,etco2:58,fico2:0,map:85,spo2:93,temp:37.8,paw:3,ecg:'n',cap:'shark'},
+  dx:['Obstrução parcial da via aérea ou broncoespasmo','Reinalação de CO₂','Desconexão do circuito','Edema pulmonar'],
+  tx:['Checar se a sonda está dobrada, aspirar secreção, estender o pescoço; se for broncoespasmo, broncodilatador','Aumentar o vaporizador','Desinsuflar o balonete','Reduzir o fluxo'],
+  ex:'A subida lenta da curva, em barbatana de tubarão, indica resistência à saída do ar: sonda dobrada, secreção, sonda fina demais ou broncoespasmo.'},
+ {k:'disc',t:'Capnograma plano',ctx:'Cão, 15 kg; o paciente acabou de ser reposicionado e o tórax continua se movendo.',s:{hr:105,rr:0,etco2:0,fico2:0,map:88,spo2:97,temp:37.9,paw:0,ecg:'n',cap:'flat'},
+  dx:['Desconexão do circuito ou extubação acidental','Apneia por plano profundo','Parada cardíaca','Reinalação de CO₂'],
+  tx:['Checar a conexão da peça Y à sonda, confirmar a sonda na traqueia, reconectar e ventilar','Iniciar RCP','Aumentar o vaporizador','Dar atropina'],
+  ex:'Capnograma plano de repente, com ECG e pulso normais e o tórax se movendo: o problema é o circuito ou a sonda, não o coração. Na parada, o ECG e a pletismografia também mudariam.'},
+ {k:'hipov',t:'EtCO₂ alto',ctx:'Cão braquicefálico, 12 kg, isoflurano a 2,5%, respiração espontânea.',s:{hr:80,rr:5,etco2:68,fico2:0,map:66,spo2:95,temp:37.6,paw:2,ecg:'n',cap:'n'},
+  dx:['Hipoventilação','Reinalação de CO₂','Obstrução da sonda','Hipertermia maligna'],
+  tx:['Ventilação assistida ou controlada e reduzir a profundidade','Aumentar o vaporizador','Atropina IV','Retirar o capnógrafo'],
+  ex:'Frequência baixa, platô bem definido e alto, linha de base em zero. Plano profundo e opioides deprimem a ventilação; braquicefálicos têm via aérea comprometida.'},
+ {k:'hipox',t:'SpO₂ baixa',ctx:'Cão, 25 kg; o fluxômetro marca zero e o balão está murcho.',s:{hr:150,rr:18,etco2:42,fico2:0,map:90,spo2:84,temp:37.8,paw:0,ecg:'n',cap:'n'},
+  dx:['Hipoxemia por falta de O₂','Artefato do oxímetro','Anemia','Hipotermia'],
+  tx:['Restabelecer o O₂ (trocar o cilindro ou ligar à rede), ventilar com O₂ a 100% e investigar','Aumentar o vaporizador','Extubar','Silenciar o alarme'],
+  ex:'SpO₂ baixa com boa curva pletismográfica é leitura real. Sem fluxo de gás fresco o paciente consome o O₂ que resta no circuito.'},
+ {k:'noise',t:'ECG caótico com pulso normal',ctx:'Cão, 28 kg, durante o uso do bisturi elétrico.',s:{hr:96,rr:12,etco2:39,fico2:0,map:82,spo2:98,temp:37.9,paw:2,ecg:'noise',cap:'n'},
+  dx:['Artefato por interferência elétrica','Fibrilação ventricular','Taquicardia ventricular','Flutter atrial'],
+  tx:['Conferir pulso e pletismografia, aguardar o fim da eletrocauterização e checar eletrodos; não tratar o traçado','Desfibrilar','Lidocaína sem vasoconstritor IV','Iniciar RCP'],
+  ex:'O ECG fica caótico, mas a pletismografia e o capnograma continuam regulares: o coração bate normalmente. Confirme sempre no pulso antes de tratar.'},
+ {k:'fv',t:'Sem pulso',ctx:'Cão, 32 kg, hemorragia grave não controlada; a equipe já iniciou ventilação.',s:{hr:300,rr:10,etco2:12,fico2:0,map:12,spo2:0,temp:36.8,paw:2,ecg:'fv',cap:'n'},
+  dx:['Fibrilação ventricular: parada cardiorrespiratória','Artefato','Taquicardia ventricular','Bloqueio atrioventricular'],
+  tx:['Fechar o vaporizador, compressões torácicas (100 a 120/min), ventilação (10/min) e desfibrilar assim que possível','Lidocaína sem vasoconstritor IV e aguardar','Atropina IV','Bolus de cristaloide'],
+  ex:'Traçado caótico sem complexos, sem pletismografia e EtCO₂ muito baixo. Na fibrilação ventricular, a desfibrilação precoce é o tratamento decisivo (diretrizes RECOVER).'}
+];
+
+/* ================= estado ================= */
+let S;
+const fresh=v=>({v:v||'equipamentos',eq:'vap',qz:null,ev:{cur:'v1',st:{}},gd:{i:3,q:null},ic:{k:'',dx:'',tx:'',o:null,res:{}},c:null,st:0,chk:{},chkOk:false,sev:evNew(),mpa:{sel:{},dose:{},vol:{},done:false},ind:{mg:0,rapid:false,lido:false,tries:0,tube:'',conf:'',cuff:'',intub:false,msg:''},m:{circ:'',bag:'',flow:'',vap:'',fl:''},ph:null,pos:null,log:[],tr:[],spd:1,hint:false,gq:false,paused:false,rep:null});
+S=fresh();
+const C=()=>CASES[S.c];
+const VC=()=>EVC.find(x=>x.k===C().v);
+
+/* ================= monitor (motor de curvas) ================= */
+const gs=(x,m,s)=>Math.exp(-(((x-m)/s)**2));
+const ecgN=x=>.12*gs(x,.12,.025)-.12*gs(x,.2,.008)+gs(x,.22,.01)-.25*gs(x,.245,.01)+.25*gs(x,.45,.045);
+const ecgP=x=>.12*gs(x,.12,.025);
+const ecgV=x=>-.25*gs(x,.17,.03)+1.15*gs(x,.26,.045)-.55*gs(x,.35,.045)-.35*gs(x,.56,.08);
+const bType=(m,i)=>m==='vpc'?(i%4===3?'V':'N'):m==='bav2'?(i%3===2?'P':'N'):m==='tv'?'V':'N';
+function mkMon(cv){
+ const o={cv,ctx:cv.getContext('2d'),W:0,H:0,sx:0,ly:[null,null,null],e:0,b:0,t:0};
+ o.size=()=>{const r=devicePixelRatio||1;o.W=cv.clientWidth;o.H=cv.clientHeight;if(!o.W)return;cv.width=o.W*r;cv.height=o.H*r;o.ctx.setTransform(r,0,0,r,0,0);o.ctx.fillStyle='#05090c';o.ctx.fillRect(0,0,o.W,o.H);o.sx=0;o.ly=[null,null,null]};
+ o.ro=new ResizeObserver(o.size);o.ro.observe(cv);o.size();return o;
+}
+function monStep(o,dt,s){
+ if(!o.W)return;
+ o.t+=dt;
+ const rate=s.ecg==='bav2'?s.hr*1.5:s.ecg==='fv'?0:s.hr;
+ o.e+=dt*rate/60;o.b+=dt*(s.rr||0)/60;
+ const i=Math.floor(o.e),x=o.e-i,bt=bType(s.ecg,i);
+ let ec;
+ if(s.ecg==='fv')ec=.3*Math.sin(o.t*29)+.22*Math.sin(o.t*43+1)+.18*Math.sin(o.t*11+2);
+ else ec=bt==='V'?ecgV(x):bt==='P'?ecgP(x):ecgN(x);
+ if(s.ecg==='noise')ec+=.45*Math.sin(o.t*180)*Math.sin(o.t*5)+(Math.random()-.5)*.35;
+ const pe=o.e-.15,pi=Math.floor(pe),q=pe-pi,pb=bType(s.ecg,pi);
+ const amp=s.ecg==='fv'?0:cl((s.map-25)/60,.06,1)*(pb==='P'?0:pb==='V'?.35:1);
+ const pl=amp*(.9*gs(q,.25,.09)+.35*gs(q,.5,.07));
+ const b=o.b%1,lo=s.fico2||0,hi=s.etco2;let co=lo;
+ if(s.cap==='flat')co=0;
+ else if(s.rr>0){
+  if(s.cap==='shark'){if(b<.06)co=lo;else if(b<.6)co=lo+(hi-lo)*(1-Math.exp(-(b-.06)/.17))/(1-Math.exp(-.54/.17));else if(b<.65)co=hi-(hi-lo)*(b-.6)/.05}
+  else{if(b<.06)co=lo;else if(b<.14)co=lo+(hi*.94-lo)*(b-.06)/.08;else if(b<.55)co=hi*(.94+.06*(b-.14)/.41);else if(b<.6)co=hi-(hi-lo)*(b-.55)/.05}
+ }
+ const ctx=o.ctx,W=o.W,H=o.H,nx=o.sx+dt*70,v=[ec,pl,co],rows=[[0,.36,-.6,1.2],[.36,.66,0,1.3],[.66,1,0,70]];
+ ctx.fillStyle='#05090c';ctx.fillRect(o.sx+1,0,Math.min(16,W-o.sx),H);
+ ['#3be26b','#3ad0ff','#ffd23a'].forEach((col,k)=>{
+  const [a,bb,l,h]=rows[k],top=a*H+6,hh=(bb-a)*H-12,y=top+hh-(cl(v[k],l,h)-l)/(h-l)*hh;
+  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(o.sx,o.ly[k]??y);ctx.lineTo(nx,y);ctx.stroke();o.ly[k]=y;
+ });
+ ctx.fillStyle='#05090c';ctx.fillRect(0,0,40,16);ctx.fillRect(0,.36*H,46,16);ctx.fillRect(0,.66*H,40,16);
+ ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='12px Barlow, sans-serif';ctx.fillText('II',4,12);ctx.fillText('Pleth',4,.36*H+12);ctx.fillText('CO₂',4,.66*H+12);
+ o.sx=nx;if(o.sx>W){o.sx=0;o.ly=[null,null,null]}
+}
+function numsHtml(s,lim){
+ const nop=s.ecg==='fv',sys=Math.round(s.map*1.35),dia=Math.round(s.map*.82);
+ const N=[['FC',nop?'---':Math.round(s.hr),'#3be26b',nop||s.hr<lim[0]||s.hr>lim[1]],['SpO₂',nop||!s.spo2?'---':Math.round(s.spo2)+'%','#3ad0ff',nop||s.spo2<92],['EtCO₂',Math.round(s.etco2),'#ffd23a',s.etco2>55||s.etco2<28],['FiCO₂',Math.round(s.fico2||0),'#ffd23a',(s.fico2||0)>2],['FR',s.rrShow===0||!s.rrShow&&!s.rr?'apneia':Math.round(s.rrShow??s.rr),'#ffd23a',s.rrShow===0||!s.rrShow&&!s.rr],['Temp',nf(s.temp,1)+' °C','#ffffff',s.temp<37],['PA',`${sys}/${dia} (${Math.round(s.map)})`,'#ff6b6b',s.map<60],['Pressão',Math.round(s.paw)+' cmH₂O','#ffffff',s.paw>15]];
+ if(s.iso!=null)N.splice(6,0,['Iso Et',nf(s.iso,1)+'%','#c9a8ff',false]);
+ return N.map(([a,b,col,al])=>`<div class="nv ${al?'al':''}"${a==='PA'||a==='Pressão'?' style="grid-column:1/-1"':''}><small style="color:${col}">${a}</small><b style="color:${col}">${b}</b></div>`).join('');
+}
+
+/* ================= navegação ================= */
+const VIEWS=['equipamentos','avaliacao','guedel','manutencao','monitor','local','recuperacao','simulacao','referencia'];
+function route(){
+ const h=location.hash.slice(1);
+ const v=VIEWS.includes(h)?h:(S.v||'equipamentos');
+ S.v=v;
+ for(const x of VIEWS)document.getElementById('v-'+x).classList.toggle('on',x===v);
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v==='simulacao')renderSim();
+ if(v==='avaliacao')renderEv();
+ if(v==='guedel')renderGd();
+ if(v==='monitor')renderIc();
+ if(v==='manutencao')renderMan();
+ if(v==='local')renderLocal();
+ if(v==='recuperacao')renderRc();
+}
+addEventListener('hashchange',route);
+
+/* ================= explorador ================= */
+function showEq(k){
+ S.eq=k;const e=EQ[k];
+ document.querySelectorAll('#mq .hs').forEach(g=>g.classList.toggle('sel',g.dataset.k===k));
+ document.querySelectorAll('#chips .btn').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ $('#eqp').innerHTML=`<h3>${e.n}</h3><h4>Para que serve</h4><p>${e.f}</p><h4>Como checar antes de usar</h4><p>${e.c}</p><h4>Erro comum</h4><p>${e.e}</p>`;
+}
+$('#chips').innerHTML=EQK.map(k=>`<button class="btn sm" data-k="${k}" type="button">${EQ[k].n}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)});
+$('#mq').addEventListener('click',e=>{const g=e.target.closest('.hs');if(g)pick(g.dataset.k)});
+$('#mq').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.hs')){e.preventDefault();pick(e.target.closest('.hs').dataset.k)}});
+function pick(k){
+ const q=S.qz;
+ if(q&&!q.end){
+  const ok=k===q.ask;q.n++;if(ok)q.hit++;
+  q.fb=ok?`<span class="ok">Correto: ${EQ[k].n}.</span>`:`<span class="bad">Você clicou em ${EQ[k].n}.</span> O pedido era ${EQ[q.ask].n}.`;
+  showEq(q.ask);
+  document.querySelector(`#mq .hs[data-k="${q.ask}"]`).classList.add(ok?'good':'sel');
+  nextQ();return;
+ }
+ showEq(k);
+}
+function nextQ(){const q=S.qz;if(q){if(q.n>=8)q.end=true;else{let a;do{a=EQK[Math.floor(Math.random()*EQK.length)]}while(a===q.ask);q.ask=a}}renderQz()}
+function renderQz(){
+ const q=S.qz;
+ document.querySelectorAll('#mq .hs.good').forEach(g=>setTimeout(()=>g.classList.remove('good'),900));
+ if(!q){$('#qz').innerHTML=`<div><b>Teste de identificação</b><br><span class="note">Oito rodadas: o sistema pede um equipamento e você clica nele no desenho.</span></div><button class="btn p" id="qs" type="button">Começar o teste</button>`;return}
+ if(q.end){$('#qz').innerHTML=`<div>${q.fb||''}<br><b>Resultado: ${q.hit} de ${q.n} acertos.</b></div><button class="btn p" id="qs" type="button">Fazer de novo</button><button class="btn" id="qx" type="button">Voltar a explorar</button>`;return}
+ $('#qz').innerHTML=`<div><span class="note">Rodada ${q.n+1} de 8 · ${q.hit} acertos</span><br><b>Clique em: ${EQ[q.ask].n}</b>${q.fb?'<div class="fb">'+q.fb+'</div>':''}</div><button class="btn" id="qx" type="button">Sair do teste</button>`;
+}
+$('#qz').addEventListener('click',e=>{
+ if(e.target.id==='qs'){S.qz={n:0,hit:0,ask:null,fb:'',end:false};nextQ()}
+ if(e.target.id==='qx'){S.qz=null;renderQz();showEq(S.eq)}
+});
+
+/* ================= aba avaliação ================= */
+function renderEv(){
+ const E=S.ev;
+ $('#evl').innerHTML=EVC.map(v=>{const st=E.st[v.k];const r=st&&st.done?evScore(v,st):null;return `<button type="button" data-act="ev-pick" data-k="${v.k}" class="${E.cur===v.k?'on':''}"><b>${v.tit}</b>${v.proc}<br><span class="note">${r?(r.asaOk?'Concluído: ASA correta':'Concluído: rever a ASA'):'Não avaliado'}</span></button>`}).join('');
+ const v=EVC.find(x=>x.k===E.cur),st=E.st[v.k]||(E.st[v.k]=evNew());
+ $('#evb').innerHTML=evHtml(v,st)+`<div class="row">${st.done?`<button class="btn p" type="button" data-act="ev-next">Próximo paciente</button><button class="btn" type="button" data-act="ev-redo">Refazer este paciente</button>`:`<button class="btn p" type="button" data-act="ev-done" ${st.asa?'':'disabled'}>Conferir avaliação</button>`}</div>`;
+}
+$('#v-avaliacao').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,E=S.ev;
+ if(a==='ev-pick'){E.cur=b.dataset.k;renderEv();$('#evb').scrollIntoView({block:'start'});return}
+ if(a==='ev-see'){E.st[E.cur].seen[b.dataset.k]=true;renderEv();return}
+ if(a==='ev-done'){E.st[E.cur].done=true;renderEv();return}
+ if(a==='ev-redo'){E.st[E.cur]=evNew();renderEv();return}
+ if(a==='ev-next'){const i=EVC.findIndex(x=>x.k===E.cur);E.cur=EVC[(i+1)%EVC.length].k;renderEv();$('#evl').scrollIntoView({block:'start'})}
+});
+$('#v-avaliacao').addEventListener('change',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ if(evAct(b.dataset.act,b,S.ev.st[S.ev.cur]))renderEv();
+});
+
+/* ================= aba Guedel ================= */
+$('#gd-b').innerHTML=GSH.map((s,i)=>`<button type="button" data-i="${i}">${s}</button>`).join('');
+$('#gd-tb').innerHTML=GD.map((g,i)=>`<tr tabindex="0" data-i="${i}"><td><b>${g.n}</b><br><span class="note">${g.s}</span></td><td><svg viewBox="0 0 150 40" width="150" height="40" preserveAspectRatio="none" aria-label="Padrão respiratório"><path d="${respPath(i,150,40)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/></svg></td><td><div style="width:110px">${eyeSvg(i,false)}</div><span class="note">${g.pup}</span></td><td>Palpebral: ${g.pal}<br>Corneal: ${g.cor}<br>Laríngeo: ${g.lar}<br>Tônus: ${g.ton}</td><td>${g.cv}</td></tr>`).join('');
+function renderGd(){
+ const i=S.gd.i,g=GD[i];
+ $('#gd-t').textContent=g.n;$('#gd-s').textContent=g.s;$('#gd-r').value=i;
+ $('#gd-resp').innerHTML=`<path d="${respPath(i,600,70)}" fill="none" stroke="var(--ok)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+ $('#gd-eye').innerHTML=eyeSvg(i);
+ $('#gd-sg').innerHTML=[['Olho',g.olho],['Pupila',g.pup],['Reflexo palpebral',g.pal],['Reflexo corneal',g.cor],['Laríngeo e deglutição',g.lar],['Tônus mandibular',g.ton],['Cardiovascular',g.cv]].map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('');
+ $('#gd-o').textContent=g.o;
+ document.querySelectorAll('#gd-b button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+ document.querySelectorAll('#gd-tb tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i===i));
+ renderGq();
+}
+function renderGq(){
+ const q=S.gd.q,el=$('#gq');
+ if(!q){el.innerHTML=`<div><b>Teste: qual é o plano?</b><br><span class="note">O sistema mostra os sinais de um paciente e você indica o estágio de Guedel.</span></div><button class="btn p" type="button" data-act="gq-s">Começar</button>`;return}
+ const g=GD[q.i];
+ el.innerHTML=`<div class="stage" style="gap:10px;width:100%"><div class="row" style="justify-content:space-between"><b>Paciente ${q.a!=null?q.n:q.n+1}: identifique o plano</b><span class="note">${q.hit} de ${q.n} acertos</span></div>
+ <div class="two" style="gap:14px;align-items:center"><div><div class="respw"><svg viewBox="0 0 600 70" preserveAspectRatio="none" style="width:100%;height:60px"><path d="${respPath(q.i,600,70)}" fill="none" stroke="var(--ok)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div><div style="max-width:220px">${eyeSvg(q.i,false)}</div></div>
+ <div class="sign">${[['Reflexo palpebral',g.pal],['Laríngeo e deglutição',g.lar],['Tônus mandibular',g.ton],['Cardiovascular',g.cv]].map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('')}</div></div>
+ <div class="stg">${GSH.map((s,i)=>`<button type="button" data-act="gq-a" data-i="${i}" ${q.a!=null?'disabled':''} class="${q.a!=null&&i===q.i?'on':''}" ${q.a===i&&i!==q.i?'style="border:2px solid var(--ac)"':''}>${s}</button>`).join('')}</div>
+ ${q.a!=null?`<p class="${q.a===q.i?'ok':'bad'}" style="margin:0">${q.a===q.i?'Correto':'Era '+g.n}: ${g.s}. ${g.o}</p><div class="row"><button class="btn p" type="button" data-act="gq-n">Próximo paciente</button><button class="btn" type="button" data-act="gq-x">Encerrar</button></div>`:''}</div>`;
+}
+$('#gd-r').addEventListener('input',e=>{S.gd.i=+e.target.value;renderGd()});
+$('#gd-b').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){S.gd.i=+b.dataset.i;renderGd()}});
+$('#gd-tb').addEventListener('click',e=>{const r=e.target.closest('tr');if(r){S.gd.i=+r.dataset.i;renderGd();$('#gd-t').scrollIntoView({block:'nearest'})}});
+$('#gd-tb').addEventListener('keydown',e=>{const r=e.target.closest('tr');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();S.gd.i=+r.dataset.i;renderGd()}});
+$('#gq').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;let q=S.gd.q;
+ const nq=()=>{let i;do{i=Math.floor(Math.random()*7)}while(q&&i===q.i);return i};
+ if(a==='gq-s'){S.gd.q={i:nq(),n:0,hit:0,a:null}}
+ if(a==='gq-a'){q.a=+b.dataset.i;q.n++;if(q.a===q.i)q.hit++}
+ if(a==='gq-n'){q.i=nq();q.a=null}
+ if(a==='gq-x'){S.gd.q=null}
+ renderGq();
+});
+
+/* ================= aba monitor ================= */
+let icm=null;
+function renderIc(){
+ const I=S.ic;
+ $('#icl').innerHTML=IC.map((x,i)=>`<button class="btn sm ${I.k===x.k?'on':''}" type="button" data-act="ic-pick" data-k="${x.k}"><span>${i+1}. ${x.t}</span><span class="${I.res[x.k]==null?'':I.res[x.k]===2?'ok':'bad'}">${I.res[x.k]==null?'':I.res[x.k]+'/2'}</span></button>`).join('');
+ if(!I.k){I.k=IC[0].k;return renderIc()}
+ const x=IC.find(y=>y.k===I.k);
+ if(!I.o||I.o.k!==x.k)I.o={k:x.k,dx:shuf([0,1,2,3]),tx:shuf([0,1,2,3])};
+ const ans=I.dx!==''&&I.tx!=='';
+ const total=Object.values(I.res).reduce((a,b)=>a+b,0),done=Object.keys(I.res).length;
+ $('#icb').innerHTML=`<div class="card"><h3>${x.t}</h3><p style="margin:0">${x.ctx}</p></div>
+ <div class="mon"><canvas id="icv" aria-label="Monitor: ECG, pletismografia e capnografia"></canvas><div class="nums">${numsHtml(x.s,[50,200])}</div></div>
+ <div class="two"><div><h4>Diagnóstico</h4><div class="opts">${I.o.dx.map(j=>`<label class="opt ${ans?(j===0?'g':+I.dx===j?'r':''):''}"><input type="radio" name="icdx" id="icdx-${j}" data-act="ic-dx" value="${j}" ${+I.dx===j&&I.dx!==''?'checked':''} ${ans?'disabled':''}>${x.dx[j]}</label>`).join('')}</div></div>
+ <div><h4>Conduta</h4><div class="opts">${I.o.tx.map(j=>`<label class="opt ${ans?(j===0?'g':+I.tx===j?'r':''):''}"><input type="radio" name="ictx" id="ictx-${j}" data-act="ic-tx" value="${j}" ${+I.tx===j&&I.tx!==''?'checked':''} ${ans?'disabled':''}>${x.tx[j]}</label>`).join('')}</div></div></div>
+ ${ans?`<div class="card"><h4 style="margin-top:0" class="${I.res[x.k]===2?'ok':'bad'}">${I.res[x.k]===2?'Diagnóstico e conduta corretos':I.res[x.k]===1?'Metade certa':'Reveja este cenário'}</h4><p style="margin:0">${x.ex}</p></div>`:''}
+ <div class="row"><button class="btn p" type="button" data-act="ic-next">Próximo cenário</button><span class="note">${done} de ${IC.length} cenários respondidos · ${total} de ${done*2} pontos</span></div>`;
+ icm=mkMon($('#icv'));
+}
+$('#v-monitor').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,I=S.ic;
+ if(a==='ic-pick'){I.k=b.dataset.k;I.dx='';I.tx='';I.o=null;renderIc()}
+ if(a==='ic-next'){const i=IC.findIndex(x=>x.k===I.k);I.k=IC[(i+1)%IC.length].k;I.dx='';I.tx='';I.o=null;renderIc();$('#icb').scrollIntoView({block:'start'})}
+});
+$('#v-monitor').addEventListener('change',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const I=S.ic;
+ if(b.dataset.act==='ic-dx')I.dx=b.value;
+ if(b.dataset.act==='ic-tx')I.tx=b.value;
+ if(I.dx!==''&&I.tx!=='')I.res[I.k]=(+I.dx===0)+(+I.tx===0);
+ renderIc();
+});
+
+/* ================= referência ================= */
+$('#tdr').innerHTML=[
+ ['Acepromazina','0,01 a 0,05 mg/kg IM','0,02 a 0,05 mg/kg IM','2 mg/mL (0,2%)'],
+ ['Dexmedetomidina','2 a 5 µg/kg IM','5 a 10 µg/kg IM','0,5 mg/mL'],
+ ['Metadona','0,2 a 0,5 mg/kg IM','0,2 a 0,3 mg/kg IM','10 mg/mL'],
+ ['Midazolam','0,1 a 0,3 mg/kg IM ou IV','0,1 a 0,3 mg/kg IM ou IV','5 mg/mL'],
+ ['Propofol (indução)','2 a 4 mg/kg IV a efeito, após MPA','2 a 6 mg/kg IV a efeito, após MPA','10 mg/mL'],
+ ['Atropina','0,02 a 0,04 mg/kg IM; 0,01 a 0,02 mg/kg IV','0,02 a 0,04 mg/kg IM; 0,01 a 0,02 mg/kg IV','0,5 mg/mL'],
+ ['Lidocaína sem vasoconstritor (arritmia ventricular)','2 mg/kg IV lenta, até 8 mg/kg no total','0,25 a 0,5 mg/kg IV lenta, com cautela','20 mg/mL'],
+ ['Lidocaína tópica laríngea','Não é rotina','0,1 a 0,2 mL de lidocaína 2% nas aritenoides; aguardar 30 a 60 s','20 mg/mL'],
+ ['Epinefrina (RCP)','0,01 mg/kg IV a cada 3 a 5 min','0,01 mg/kg IV a cada 3 a 5 min','1 mg/mL'],
+ ['Cristaloide, manutenção','5 mL/kg/h','3 mL/kg/h','Ringer lactato'],
+ ['Cristaloide, bolus na hipovolemia','10 a 20 mL/kg em 15 min','5 a 10 mL/kg em 15 min','Ringer lactato'],
+ ['Isoflurano, CAM','cerca de 1,3%','cerca de 1,6%','Plano cirúrgico perto de 1,2 a 1,5 CAM sem MPA'],
+ ['Sevoflurano, CAM','cerca de 2,3%','cerca de 2,6%','Indução e recuperação mais rápidas']
+].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('#tpa').innerHTML=[
+ ['Frequência cardíaca','60 a 140 bpm (varia com o porte)','100 a 200 bpm'],
+ ['Pressão arterial média','60 a 100 mmHg (sistólica acima de 90)','60 a 100 mmHg'],
+ ['SpO₂','95% ou mais','95% ou mais'],
+ ['EtCO₂','35 a 45 mmHg (até cerca de 50 em respiração espontânea)','35 a 45 mmHg'],
+ ['FiCO₂','Zero','Zero'],
+ ['Temperatura','37,5 a 39,2 °C; abaixo de 37 é hipotermia','37,5 a 39,2 °C; perdem calor mais rápido'],
+ ['Pico de pressão na ventilação manual','15 a 20 cmH₂O','10 a 15 cmH₂O']
+].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('#tci').innerHTML=[
+ ['Circuito circular','Pacientes acima de cerca de 7 kg. Fluxo de 50 a 100 mL/kg/min na indução e mudanças de plano; 20 a 40 mL/kg/min na manutenção (mínimo prático perto de 0,5 L/min).'],
+ ['Sem reinalação (Baraka, Bain)','Pacientes abaixo de cerca de 7 kg. Fluxo alto, cerca de 200 a 300 mL/kg/min, para não reinalar CO₂.'],
+ ['Balão reservatório','Cerca de 60 a 90 mL/kg: 0,5 L para um gato de 4 kg, 2 L para um cão de 20 kg.'],
+ ['Sonda endotraqueal','Cão de 20 kg: cerca de 9 a 10 mm de diâmetro interno. Gato de 4 kg: 3,5 a 4,0 mm. Comprimento até a entrada do tórax.'],
+ ['Balonete','Insuflar até cessar o vazamento com 20 cmH₂O de pressão no circuito.'],
+ ['Confirmação da intubação','Capnografia com onda a cada respiração é o método mais confiável.']
+].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('#tasa').innerHTML=ASA.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+'<tr><td>E</td><td>Sufixo para emergência</td><td>Ex.: ASA III E</td></tr>';
+
+/* ================= manutenção ================= */
+const MAC={cao:{iso:1.3,sevo:2.3},gato:{iso:1.6,sevo:2.6}};
+const MF=[['op','Opioide em bolus ou infusão',-.3],['a2','Agonista alfa-2 (dexmedetomidina)',-.3],['bz','Benzodiazepínico',-.1],['ket','Cetamina em infusão',-.25],['lid','Lidocaína em infusão (cão)',-.2],['hipo','Hipotermia (35 °C)',-.1],['ger','Paciente geriátrico',-.1],['gest','Gestação',-.25],['hipt','Hipotensão grave (PAM abaixo de 50)',-.15],['hiper','Hipertermia (40 °C)',.1]];
+const MC={sp:'cao',kg:20},MM={sp:'cao',ag:'iso',et:1.3,f:{}},MI={sp:'cao',kg:20,d:'fen',r:'',sy:20,mlh:2};
+const CRI=[
+ {k:'fen',n:'Fentanil 50 µg/mL',u:'µg/kg/h',mu:'µg',conc:50,r:{cao:[6,18],gato:[3,12]},b:'Bolus de 2 a 5 µg/kg (cão) ou 1 a 3 µg/kg (gato) antes da infusão.'},
+ {k:'lid',n:'Lidocaína 20 mg/mL sem vasoconstritor',u:'mg/kg/h',mu:'mg',conc:20,r:{cao:[1.5,3],gato:null},b:'Bolus de 1 a 2 mg/kg IV lento. Em gatos sob anestesia inalatória, a infusão de lidocaína não é recomendada (depressão cardiovascular).'},
+ {k:'ket',n:'Cetamina 50 mg/mL',u:'mg/kg/h',mu:'mg',conc:50,r:{cao:[.12,.6],gato:[.12,.6]},b:'Bolus de 0,5 mg/kg. Analgesia antihiperalgésica (antagonista NMDA).'},
+ {k:'dex',n:'Dexmedetomidina 0,5 mg/mL',u:'µg/kg/h',mu:'µg',conc:500,r:{cao:[.5,2],gato:[.5,2]},b:'Reduz bastante a CAM; acompanhe FC e ritmo.'},
+ {k:'mor',n:'Morfina 10 mg/mL',u:'mg/kg/h',mu:'mg',conc:10,r:{cao:[.1,.2],gato:[.05,.1]},b:'Em cães, bolus IV lento pode liberar histamina: prefira bolus IM.'},
+ {k:'pro',n:'Propofol 10 mg/mL (anestesia intravenosa total)',u:'mg/kg/h',mu:'mg',conc:10,r:{cao:[6,24],gato:[6,24]},b:'Ajustar a efeito. Em gatos, infusões longas ou repetidas por dias seguidos podem causar corpúsculos de Heinz.'},
+ {k:'nor',n:'Norepinefrina 1 mg/mL',u:'µg/kg/h',mu:'µg',conc:1000,r:{cao:[3,30],gato:[3,30]},b:'Vasopressor para hipotensão por vasodilatação, após corrigir profundidade e volemia. Diluir bastante.'},
+ {k:'dob',n:'Dobutamina 12,5 mg/mL',u:'µg/kg/h',mu:'µg',conc:12500,r:{cao:[120,600],gato:[60,300]},b:'Inotrópico (2 a 10 µg/kg/min no cão; 1 a 5 no gato, que pode convulsionar em doses altas).'}
+];
+function renderMc(){
+ const kg=+MC.kg||0,cat=MC.sp==='gato',sm=kg<7;
+ const fi=sm?[kg*.2,kg*.3]:[kg*.05,kg*.1],fm=sm?fi:[Math.max(.5,kg*.02),Math.max(.5,kg*.04)];
+ const bag=[.5,1,2,3,5].find(b=>b*1000>=kg*60)||5;
+ const f=x=>nf(Math.max(x,sm?.5:0),1);
+ const O=[['Circuito',sm?'Sem reinalação (Baraka ou Bain)':'Circular, com reinalação'],['Fluxo de O₂ na indução',`${f(fi[0])} a ${f(fi[1])} L/min`],['Fluxo de O₂ na manutenção',`${f(fm[0])} a ${f(fm[1])} L/min`],['Balão reservatório',`${nf(bag,1)} L (cerca de ${Math.round(kg*60)} a ${Math.round(kg*90)} mL)`],['Volume corrente',`${Math.round(kg*8)} a ${Math.round(kg*12)} mL`],['Volume-minuto (FR 10)',`${nf(kg*.1,1)} L/min`],['Fluido de manutenção',`${cat?3:5} mL/kg/h = ${Math.round(kg*(cat?3:5))} mL/h`],['CAM do isoflurano',`cerca de ${nf(MAC[MC.sp].iso,1)}%`]];
+ $('#mc-o').innerHTML=kg?O.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join(''):'<p class="note">Informe o peso.</p>';
+}
+function renderMm(){
+ const mac=MAC[MM.sp][MM.ag],mx=MM.ag==='iso'?5:8;
+ $('#mm-et').max=mx;if(+MM.et>mx)MM.et=mx;
+ $('#mm-eto').textContent=nf(+MM.et,1)+'%';
+ let r=1;MF.forEach(([k,,v])=>{if(MM.f[k])r*=(1+v)});r=Math.max(.35,r);
+ const eff=mac*r,mult=+MM.et/eff,gi=gIdx(mult),pct=Math.min(100,mult/2.5*100);
+ $('#mm-o').innerHTML=`<div class="pt"><div><small>CAM da espécie</small><b>${nf(mac,2)}%</b></div><div><small>CAM efetiva</small><b>${nf(eff,2)}%</b></div><div><small>Múltiplo da CAM</small><b>${nf(mult,2)} ×</b></div></div>
+ <div style="position:relative;height:18px;border-radius:9px;margin:14px 0 4px;background:linear-gradient(90deg,var(--wa) 0 38%,var(--ok) 38% 64%,var(--ac) 64%)"><i style="position:absolute;top:-5px;bottom:-5px;width:4px;border-radius:2px;background:var(--ink);left:calc(${pct}% - 2px)"></i></div>
+ <div class="row note" style="justify-content:space-between"><span>Superficial</span><span>Cirúrgico (cerca de 0,95 a 1,6 ×)</span><span>Profundo</span></div>
+ <div class="two" style="gap:12px;align-items:center;margin-top:8px"><div style="max-width:180px">${eyeSvg(gi,false)}</div><div><b>${GD[gi].n}</b> · ${GD[gi].s}<br><span class="note">Para 1,2 a 1,4 × a CAM efetiva, o alvo de Et seria de ${nf(eff*1.2,2)}% a ${nf(eff*1.4,2)}%.</span></div></div>`;
+}
+$('#mm-f').innerHTML=MF.map(([k,n,v])=>`<label class="opt"><input type="checkbox" id="mmf-${k}" data-mm="f" value="${k}"><span>${n}<br><span class="note">${v<0?'reduz':'aumenta'} cerca de ${Math.abs(v*100)}%</span></span></label>`).join('');
+function renderMi(fresh){
+ const d=CRI.find(x=>x.k===MI.d),rg=d.r[MI.sp];
+ $('#mi-d').innerHTML=CRI.map(x=>`<option value="${x.k}" ${x.k===MI.d?'selected':''}>${x.n}</option>`).join('');
+ $('#mi-ul').textContent='Taxa ('+d.u+')';
+ if(fresh&&rg){MI.r=+((rg[0]+rg[1])/2).toPrecision(2);$('#mi-r').value=MI.r}
+ const kg=+MI.kg,r=+MI.r,sy=+MI.sy,mlh=+MI.mlh;
+ if(!rg){$('#mi-o').innerHTML=`<p class="bad" style="margin:0">${d.b}</p>`;return}
+ const perH=r*kg,stock=perH/d.conc,inSy=perH/mlh*sy/d.conc,per=d.u.replace('/h','/min'),out=r<rg[0]||r>rg[1];
+ $('#mi-o').innerHTML=kg&&r?`<div class="pt"><div><small>Faixa usual</small><b>${nf(rg[0],rg[0]<1?2:0)} a ${nf(rg[1],rg[1]<1?2:0)} ${d.u}</b></div><div><small>Equivale a</small><b>${nf(r/60,r/60<1?3:2)} ${per}</b></div><div><small>Por hora</small><b>${nf(perH,perH<10?2:0)} ${d.mu}/h</b></div><div><small>Fármaco puro na bomba</small><b>${nf(stock,2)} mL/h</b></div><div><small>Na seringa de ${sy} mL a ${nf(mlh,1)} mL/h</small><b>${nf(inSy,2)} mL do fármaco + ${nf(Math.max(0,sy-inSy),1)} mL de NaCl 0,9%</b></div></div>
+ ${out?`<p class="bad" style="margin:10px 0 0">Taxa fora da faixa usual para ${MI.sp==='gato'?'gatos':'cães'}.</p>`:''}${inSy>sy?`<p class="bad" style="margin:6px 0 0">O volume do fármaco não cabe na seringa: aumente a velocidade da bomba ou a seringa.</p>`:''}<p class="note" style="margin:10px 0 0">${d.b}</p>`:'<p class="note">Informe peso e taxa.</p>';
+}
+$('#v-manutencao').addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.mc){MC[t.dataset.mc]=t.value;renderMc()}
+ if(t.dataset.mm){if(t.dataset.mm==='f')MM.f[t.value]=t.checked;else MM[t.dataset.mm]=t.value;if(t.dataset.mm==='ag'&&t.value==='sevo'&&+MM.et<2){MM.et=2.3;$('#mm-et').value=2.3}if(t.dataset.mm==='ag'&&t.value==='iso'&&+MM.et>3){MM.et=1.3;$('#mm-et').value=1.3}renderMm()}
+ if(t.dataset.mi){MI[t.dataset.mi]=t.value;renderMi(t.dataset.mi==='d'||t.dataset.mi==='sp')}
+});
+$('#mv-t').innerHTML=[['Volume corrente','8 a 12 mL/kg (menor em pulmões doentes)'],['Frequência respiratória','8 a 15 mpm, ajustada pelo EtCO₂'],['Relação inspiração:expiração','1:2'],['Pico de pressão','10 a 20 cmH₂O; não passar de 20 a 25'],['PEEP','3 a 5 cmH₂O para reduzir atelectasia'],['Alvo','EtCO₂ de 35 a 45 mmHg e SpO₂ de 95% ou mais']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+$('#mr-t').innerHTML=[['FC, FR, SpO₂, EtCO₂, pressão arterial','A cada 5 minutos'],['Temperatura','A cada 15 minutos'],['Vaporizador, fluxo de O₂ e fluido','A cada mudança'],['Fármacos (dose, via, horário)','A cada administração'],['Eventos cirúrgicos e intercorrências','No momento em que ocorrem'],['Plano anestésico (reflexos, olho, tônus)','A cada 5 a 10 minutos']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+const MTQ=[
+ ['Gato de 4 kg em circuito sem reinalação (Baraka). Qual fluxo de O₂?',['Cerca de 1 L/min','0,2 L/min','0,4 L/min','4 L/min'],'200 a 300 mL/kg/min: 0,8 a 1,2 L/min. Fluxo menor causa reinalação de CO₂.'],
+ ['Cão de 30 kg em circuito circular, já estável na manutenção. Qual fluxo?',['0,6 a 1,2 L/min','0,2 L/min','6 L/min','12 L/min'],'20 a 40 mL/kg/min na manutenção. Fluxos altos só na indução ou para mudar o plano rápido.'],
+ ['Você aumentou o vaporizador num circuito circular com fluxo de 0,5 L/min. O que acontece?',['A concentração no paciente sobe devagar; aumentar o fluxo acelera a mudança','A concentração muda na hora','Nada muda até trocar a cal','A concentração cai'],'Com fluxo baixo, o gás novo se dilui no volume do circuito: a constante de tempo é longa.'],
+ ['Fentanil a 10 µg/kg/h num cão de 20 kg, com fentanil puro de 50 µg/mL. Qual a velocidade da bomba?',['4 mL/h','0,4 mL/h','10 mL/h','40 mL/h'],'10 × 20 = 200 µg/h; 200 ÷ 50 = 4 mL/h.'],
+ ['Qual destes reduz a CAM?',['Hipotermia','Hipertermia','Hipernatremia','Animal jovem'],'Hipotermia, idade avançada, gestação, opioides, alfa-2 e outros adjuvantes reduzem a CAM.'],
+ ['Volume corrente para ventilação controlada num cão de 20 kg?',['160 a 240 mL','20 a 40 mL','600 a 800 mL','1 L'],'8 a 12 mL/kg.'],
+ ['Cão sob isoflurano com PAM de 52 mmHg e plano profundo. Primeira conduta?',['Reduzir o vaporizador','Iniciar norepinefrina antes de tudo','Aumentar o fluxo de O₂','Dar atropina'],'Inalatórios causam hipotensão dose-dependente: primeiro reduza a profundidade, depois volume e fármacos vasoativos.']
+];
+function mcq(el,Q,st,key){
+ const q=st[key];
+ if(!q){el.innerHTML=`<div><b>Teste rápido</b><br><span class="note">${Q.length} perguntas com explicação.</span></div><button class="btn p" type="button" data-q="s">Começar</button>`;return}
+ if(q.i>=Q.length){el.innerHTML=`<div><b>Resultado: ${q.hit} de ${Q.length}.</b></div><button class="btn p" type="button" data-q="s">Fazer de novo</button>`;return}
+ const [t,o,ex]=Q[q.i];if(!q.o)q.o=shuf([0,1,2,3]);
+ el.innerHTML=`<div class="stage" style="gap:10px;width:100%"><div class="row" style="justify-content:space-between"><b>${q.i+1}. ${t}</b><span class="note">${q.hit} acertos</span></div><div class="opts">${q.o.map(j=>`<button class="btn ${q.a!=null?(j===0?'g':j===q.a?'r':''):''}" type="button" data-q="a" data-j="${j}" ${q.a!=null?'disabled':''}>${o[j]}</button>`).join('')}</div>${q.a!=null?`<p class="${q.a===0?'ok':'bad'}" style="margin:0">${q.a===0?'Correto.':'Resposta: '+o[0]+'.'} ${ex}</p><div><button class="btn p" type="button" data-q="n">Próxima</button></div>`:''}</div>`;
+}
+function mcqClick(e,el,Q,st,key){
+ const b=e.target.closest('[data-q]');if(!b)return;const a=b.dataset.q;
+ if(a==='s')st[key]={i:0,hit:0,a:null,o:null};
+ else if(a==='a'){const q=st[key];q.a=+b.dataset.j;if(q.a===0)q.hit++}
+ else if(a==='n'){const q=st[key];q.i++;q.a=null;q.o=null}
+ mcq(el,Q,st,key);
+}
+const QZ={};
+$('#mtq').addEventListener('click',e=>mcqClick(e,$('#mtq'),MTQ,QZ,'mt'));
+function renderMan(){renderMc();renderMm();renderMi(!MI.r);mcq($('#mtq'),MTQ,QZ,'mt')}
+
+/* ================= anestesia local ================= */
+const LA=[
+ {k:'lid',n:'Lidocaína 2%',conc:20,mx:{cao:6,gato:3},on:'5 a 10 min',du:'1 a 2 h'},
+ {k:'bup',n:'Bupivacaína 0,5%',conc:5,mx:{cao:2,gato:1},on:'15 a 30 min',du:'4 a 6 h'},
+ {k:'rop',n:'Ropivacaína 0,75%',conc:7.5,mx:{cao:3,gato:1.5},on:'10 a 20 min',du:'3 a 5 h'}
+];
+$('#la-t').innerHTML=LA.map(l=>`<tr><td>${l.n} (${nf(l.conc,l.conc%1?1:0)} mg/mL)</td><td>${l.on}</td><td>${l.du}</td><td>cerca de ${nf(l.mx.cao,0)} mg/kg</td><td>cerca de ${nf(l.mx.gato,1)} mg/kg</td></tr>`).join('')+'<tr><td colspan="5" class="note">A bupivacaína nunca deve ser injetada por via intravenosa (cardiotoxicidade grave). A lidocaína é o único anestésico local usado por via intravenosa (sistêmica e regional intravenosa), e sempre na apresentação sem vasoconstritor: a epinefrina do frasco com vasoconstritor causa taquicardia, hipertensão e arritmias se cair na circulação. Durações variam com o local e o volume.</td></tr>';
+const LB=[
+ {k:'infra',x:88,y:170,n:'Bloqueio infraorbital e maxilar',ind:'Exodontias e cirurgias da maxila. No forame infraorbital, dessensibiliza os dentes rostrais ao 4º pré-molar; avançando no canal ou pela abordagem maxilar, alcança o 4º pré-molar e os molares.',ref:'Forame infraorbital palpável dorsal à raiz distal do 3º pré-molar superior no cão. Em gatos e braquicefálicos o canal é curto e o olho fica muito próximo.',vol:'0,1 a 0,3 mL por ponto em gatos e cães pequenos; 0,5 a 1 mL em cães grandes, de bupivacaína ou ropivacaína.',co:'Perfuração do globo ocular (gatos e braquicefálicos: não avançar a agulha no canal), injeção intravascular, hematoma.'},
+ {k:'mand',x:150,y:246,n:'Bloqueio alveolar inferior e mentoniano',ind:'Dentes e tecidos moles da mandíbula. O alveolar inferior cobre a hemimandíbula; o mentoniano médio, incisivos, canino e pré-molares rostrais.',ref:'Forame mandibular na face lingual da mandíbula, rostral ao processo angular (acesso intraoral ou extraoral). Forame mentoniano médio ventral à raiz mesial do 2º pré-molar inferior.',vol:'Mesmos volumes do bloqueio infraorbital.',co:'Dessensibilização da língua com automutilação ao acordar (evite o bloqueio alveolar inferior bilateral), injeção intravascular.'},
+ {k:'retro',x:140,y:112,n:'Bloqueio retrobulbar ou peribulbar',ind:'Enucleação e cirurgias do globo ocular.',ref:'Agulha introduzida pela pálpebra inferior junto à borda da órbita (peribulbar) ou atrás do globo (retrobulbar), aspirando antes de injetar.',vol:'Volumes pequenos ajustados ao porte: cerca de 1 a 2 mL num cão médio.',co:'Perfuração do globo, injeção na bainha do nervo óptico com acesso ao líquor (apneia, parada), reflexo oculocardíaco (bradicardia), hemorragia retrobulbar.'},
+ {k:'plexo',x:300,y:430,n:'Bloqueio do plexo braquial',ind:'Cirurgias do membro torácico do terço médio do úmero para distal.',ref:'Acesso axilar, medial à articulação escapuloumeral, com neurolocalizador ou ultrassom; o plexo passa entre a escápula e a parede torácica.',vol:'0,1 a 0,3 mL/kg conforme a técnica (volumes menores com ultrassom), de bupivacaína ou ropivacaína.',co:'Punção dos vasos axilares, pneumotórax, bloqueio do nervo frênico, toxicidade se a dose total for ultrapassada.'},
+ {k:'rumm',x:322,y:560,n:'Bloqueio RUMM (radial, ulnar, musculocutâneo e mediano)',ind:'Cirurgias distais ao cotovelo: carpo, metacarpo e dígitos.',ref:'No terço distal do úmero: radial na face lateral, entre a cabeça lateral do tríceps e o músculo braquial; ulnar, mediano e musculocutâneo na face medial, próximos à artéria braquial.',vol:'0,05 a 0,1 mL/kg por ponto.',co:'Injeção intravascular (aspirar sempre), hematoma.'},
+ {k:'bier',x:430,y:830,n:'Anestesia regional intravenosa (Bier)',ind:'Cirurgias curtas da extremidade distal de um membro, abaixo do carpo ou do tarso.',ref:'Torniquete acima do local, cateter numa veia distal ao torniquete, injeção de lidocaína sem vasoconstritor.',vol:'Lidocaína 2,5 a 5 mg/kg. Nunca bupivacaína.',co:'Toxicidade se o torniquete for solto antes de cerca de 20 minutos; isquemia se mantido além de 90 minutos.'},
+ {k:'iv',x:352,y:700,n:'Lidocaína intravenosa sem vasoconstritor',ind:'Uso sistêmico, não é bloqueio: analgesia e redução da CAM na manutenção (cão), arritmias ventriculares, reflexo de tosse na extubação e efeito procinético no pós-operatório.',ref:'Veia cefálica ou safena, por cateter já instalado. Usar apenas o frasco SEM vasoconstritor (a apresentação com epinefrina, em geral identificada no rótulo, é só para infiltração). Injetar o bolus lentamente, em 1 a 2 minutos.',vol:'Cão: bolus de 1 a 2 mg/kg; infusão contínua de 25 a 50 µg/kg/min (1,5 a 3 mg/kg/h); para arritmia, 2 mg/kg repetido até cerca de 8 mg/kg no total. Gato: 0,25 a 0,5 mg/kg lento só para arritmia; infusão sob anestesia inalatória não é recomendada. Lidocaína 2% = 20 mg/mL.',co:'Com vasoconstritor por engano: taquicardia, hipertensão e arritmias. Bolus rápido ou dose alta: tremores, convulsões, bradicardia, hipotensão. Somar a dose IV à dos bloqueios feitos no mesmo paciente.'},
+ {k:'icost',x:520,y:400,n:'Bloqueio intercostal',ind:'Toracotomia lateral, fraturas de costelas e drenos torácicos.',ref:'Na borda caudal da costela, perto do forame intervertebral, no espaço da incisão e em dois espaços craniais e dois caudais.',vol:'0,25 a 1 mL por espaço, conforme o porte, de bupivacaína 0,25 a 0,5%.',co:'Pneumotórax, injeção intravascular (os vasos intercostais correm na borda caudal da costela), toxicidade pela soma dos pontos.'},
+ {k:'tap',x:780,y:450,n:'Bloqueio do plano transverso do abdome (TAP)',ind:'Celiotomia, mastectomia (com outros bloqueios) e dor da parede abdominal.',ref:'Guiado por ultrassom: anestésico entre os músculos oblíquo interno e transverso do abdome, em um ou dois pontos de cada lado.',vol:'0,2 a 0,3 mL/kg por ponto, com bupivacaína ou ropivacaína diluídas para respeitar a dose máxima.',co:'Injeção intraperitoneal ou em víscera; toxicidade quando bilateral com volumes altos.'},
+ {k:'incis',x:680,y:575,n:'Infiltração incisional e splash block',ind:'Complemento em quase todas as cirurgias de tecidos moles; simples e barato.',ref:'Infiltração subcutânea ao longo da linha de incisão antes de incidir, ou instilação do anestésico sobre a ferida antes do fechamento.',vol:'Volume ajustado ao tamanho da incisão, com dose total abaixo da máxima; diluir em NaCl 0,9% para ganhar volume.',co:'Injeção intravascular; toxicidade em pacientes pequenos quando vários bloqueios são somados.'},
+ {k:'epi',x:1105,y:308,n:'Anestesia epidural lombossacra',ind:'Cirurgias do membro pélvico, períneo, cauda e abdômen caudal. Com morfina, analgesia de 12 a 24 horas.',ref:'Espaço entre L7 e S1: palpar as asas do ílio e o processo espinhoso de L7. A agulha espinhal entra na linha média até perder a resistência ou aspirar a gota pendente.',vol:'0,2 mL/kg alcança aproximadamente a região lombar; 0,1 mL/kg para o períneo; máximo de cerca de 6 mL. Lidocaína 2% ou bupivacaína 0,25 a 0,5%; morfina sem conservante 0,1 mg/kg.',co:'Hipotensão, retenção urinária, bloqueio motor prolongado, injeção subaracnóidea ou intravascular. Contraindicada com coagulopatia, infecção no local, hipovolemia não corrigida e alterações anatômicas.'},
+ {k:'femisq',x:1110,y:470,n:'Bloqueio femoral e isquiático',ind:'Cirurgias do joelho e distais: TPLO, fraturas de tíbia, amputação de dígitos.',ref:'Isquiático: entre o trocânter maior e a tuberosidade isquiática, no terço cranial dessa distância. Femoral: no triângulo femoral (face medial da coxa) ou no compartimento do psoas, com neurolocalizador ou ultrassom.',vol:'0,05 a 0,1 mL/kg em cada nervo, com ultrassom, de bupivacaína ou ropivacaína.',co:'Injeção na artéria femoral, lesão nervosa, bloqueio motor que dificulta andar nas primeiras horas.'},
+ {k:'testic',x:1145,y:650,n:'Bloqueio intratesticular',ind:'Orquiectomia em cães e gatos.',ref:'Agulha introduzida no polo caudal do testículo em direção ao polo cranial; o anestésico se difunde pelo cordão espermático. Infiltrar também a linha de incisão.',vol:'Até o testículo ficar túrgido: cerca de 0,1 a 0,3 mL por testículo no gato e 0,2 a 1 mL no cão, respeitando a dose máxima total.',co:'Injeção intravascular, hematoma escrotal.'}
+];
+const LS={sel:'epi',sp:'cao',kg:10,rows:[{d:'lid',v:''},{d:'bup',v:''}]};
+$('#dog-p').innerHTML=LB.map(b=>`<g class="hs" data-k="${b.k}" tabindex="0" role="button" aria-label="${b.n}"><circle cx="${b.x}" cy="${b.y}" r="48" fill="transparent"/><circle class="pin" cx="${b.x}" cy="${b.y}" r="22" fill="#cf3d26" stroke="#fff" stroke-width="6"/></g>`).join('');
+$('#lbc').innerHTML=LB.map(b=>`<button class="btn sm" type="button" data-k="${b.k}">${b.n.replace(/^Bloqueio (do |da )?/,'').replace(/^./,c=>c.toUpperCase())}</button>`).join('');
+function showLb(k){
+ LS.sel=k;const b=LB.find(x=>x.k===k);
+ document.querySelectorAll('#dog-p .hs').forEach(g=>{const on=g.dataset.k===k;g.querySelector('.pin').setAttribute('r',on?30:22);g.querySelector('.pin').setAttribute('fill',on?'#f2a900':'#cf3d26')});
+ document.querySelectorAll('#lbc .btn').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+ $('#lbp').innerHTML=`<h3>${b.n}</h3>${k==='iv'?`<p class="alert" role="note" style="margin:0 0 12px"><b>Atenção:</b> nunca utilizar lidocaína com vasoconstritor (epinefrina) por via sistêmica ou intravenosa. Por via IV, em bolus ou infusão contínua, use apenas lidocaína sem vasoconstritor. A apresentação com vasoconstritor é só para infiltração local.</p>`:''}<h4>Indicação</h4><p>${b.ind}</p><h4>Referência anatômica e técnica</h4><p>${b.ref}</p><h4>${b.k==="iv"?"Dose":"Volume"}</h4><p>${b.vol}</p><h4>Complicações e cuidados</h4><p style="margin:0">${b.co}</p>`;
+}
+$('#dog').addEventListener('click',e=>{const g=e.target.closest('.hs');if(g)showLb(g.dataset.k)});
+$('#dog').addEventListener('keydown',e=>{const g=e.target.closest('.hs');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showLb(g.dataset.k)}});
+$('#lbc').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)showLb(b.dataset.k)});
+function renderLaRows(){
+ $('#la-rows').innerHTML=LS.rows.map((r,i)=>`<div class="row" style="flex-wrap:nowrap"><select id="la-d${i}" data-la="d" data-i="${i}" aria-label="Anestésico ${i+1}" style="flex:1.4">${LA.map(l=>`<option value="${l.k}" ${l.k===r.d?'selected':''}>${l.n}</option>`).join('')}</select><input type="number" id="la-v${i}" data-la="v" data-i="${i}" min="0" step="0.1" placeholder="mL" value="${esc(r.v)}" aria-label="Volume em mL" style="flex:1"></div>`).join('')+(LS.rows.length<3?`<button class="btn sm" type="button" data-la="add">Adicionar outro anestésico</button>`:'');
+}
+function renderLa(){
+ const kg=+LS.kg;let frac=0;
+ const lines=LS.rows.filter(r=>+r.v>0).map(r=>{const l=LA.find(x=>x.k===r.d),mg=+r.v*l.conc,mx=l.mx[LS.sp]*kg,f=mg/mx;frac+=f;return `<tr><td>${l.n}</td><td>${nf(+r.v,1)} mL</td><td>${nf(mg,1)} mg (${nf(mg/kg,2)} mg/kg)</td><td>${nf(f*100,0)}% do máximo (${nf(mx,1)} mg)</td></tr>`});
+ const maxV=LA.map(l=>`${l.n}: até ${nf(l.mx[LS.sp]*kg/l.conc,1)} mL`).join(' · ');
+ $('#la-o').innerHTML=kg?`${lines.length?`<div class="tw"><table class="stack"><thead><tr><th>Fármaco</th><th>Volume</th><th>Dose</th><th>Fração</th></tr></thead><tbody>${lines.join('')}</tbody></table></div>
+ <div class="bar" style="margin-top:10px"><span>Soma das frações</span><span class="tr"><i style="width:${Math.min(100,frac*100)}%;background:${frac>1?'var(--ac)':frac>.8?'var(--wa)':'var(--ok)'}"></i></span><b>${nf(frac*100,0)}%</b></div>
+ <p class="${frac>1?'bad':frac>.8?'wa':'ok'}" style="margin:8px 0 0">${frac>1?'Acima da dose máxima: reduza o volume ou dilua a mesma dose em NaCl 0,9% para ganhar volume.':frac>.8?'Perto do limite: não acrescente outros bloqueios.':'Dentro do limite.'}</p>`:''}<p class="note" style="margin:8px 0 0">Volume máximo isolado para ${kg} kg: ${maxV}. Em misturas, as frações de cada fármaco se somam e devem ficar abaixo de 100%.</p>`:'<p class="note">Informe o peso.</p>';
+}
+$('#v-local').addEventListener('input',e=>{
+ const t=e.target;if(!t.dataset.la)return;const a=t.dataset.la;
+ if(a==='sp')LS.sp=t.value;if(a==='kg')LS.kg=t.value;
+ if(a==='d')LS.rows[+t.dataset.i].d=t.value;if(a==='v')LS.rows[+t.dataset.i].v=t.value;
+ renderLa();
+});
+$('#v-local').addEventListener('click',e=>{const b=e.target.closest('[data-la=add]');if(b){LS.rows.push({d:'rop',v:''});renderLaRows();renderLa()}});
+const LAQ=[
+ ['Exodontia do 4º pré-molar superior num cão. Qual bloqueio?',['Maxilar (ou infraorbital com avanço no canal)','Alveolar inferior','Mentoniano médio','Retrobulbar'],'O 4º pré-molar e os molares são inervados por ramos que saem antes do forame infraorbital: é preciso alcançar o nervo maxilar.'],
+ ['Amputação de um dígito do membro torácico.',['Bloqueio RUMM','Epidural lombossacra','Intercostal','Femoral e isquiático'],'O RUMM cobre o membro torácico distal ao cotovelo.'],
+ ['Osteotomia de nivelamento do platô tibial (TPLO).',['Femoral e isquiático, ou epidural','Plexo braquial','TAP','Intratesticular'],'O joelho recebe fibras dos nervos femoral e isquiático; a epidural é a alternativa.'],
+ ['Toracotomia lateral.',['Intercostal','TAP','RUMM','Bier'],'Bloquear o espaço da incisão e dois espaços craniais e dois caudais.'],
+ ['Orquiectomia num gato.',['Intratesticular e infiltração incisional','Plexo braquial','Alveolar inferior','Retrobulbar'],'Simples, rápido e reduz a necessidade de anestésico geral.'],
+ ['Qual anestésico local nunca deve ser injetado por via intravenosa?',['Bupivacaína','Lidocaína','Nenhum: todos podem','Lidocaína sem vasoconstritor'],'A bupivacaína tem cardiotoxicidade grave e de difícil reversão.'],
+ ['Para lidocaína intravenosa (antiarritmia ou infusão), qual apresentação usar?',['Lidocaína 2% sem vasoconstritor','Lidocaína 2% com epinefrina','Lidocaína gel','Qualquer uma, a dose é a mesma'],'A epinefrina do frasco com vasoconstritor, na circulação, causa taquicardia, hipertensão e arritmias.'],
+ ['Cão de 10 kg. Lidocaína 2% com máximo de 6 mg/kg: qual o volume máximo?',['3 mL','0,3 mL','6 mL','30 mL'],'6 × 10 = 60 mg; 60 ÷ 20 mg/mL = 3 mL.'],
+ ['Sob anestesia geral, qual costuma ser o primeiro sinal de intoxicação por anestésico local?',['Bradicardia, hipotensão ou arritmia','Convulsão','Vômito','Midríase isolada'],'A anestesia mascara os sinais neurológicos; os cardiovasculares aparecem primeiro no monitor.']
+];
+$('#laq').addEventListener('click',e=>mcqClick(e,$('#laq'),LAQ,QZ,'la'));
+function renderLocal(){showLb(LS.sel);renderLaRows();renderLa();mcq($('#laq'),LAQ,QZ,'la')}
+
+/* ================= recuperação ================= */
+const SCL={
+ cmps:{n:'Glasgow composta, forma reduzida (CMPS-SF)',max:24,cut:6,it:[['Vocalização',['Quieto','Chora ou choraminga','Geme','Grita']],['Atenção à ferida',['Ignora','Olha para a ferida','Lambe','Esfrega','Morde']],['Ao levantar e andar',['Normal','Manca','Lento ou relutante','Rígido','Recusa-se a andar']],['Ao toque perto da ferida',['Não reage','Olha em volta','Encolhe-se','Rosna ou protege','Tenta morder','Chora']],['Atitude geral',['Feliz e contente, ou alegre e ativo','Quieto','Indiferente ou não responsivo','Nervoso, ansioso ou com medo','Deprimido, não responde à estimulação']],['Postura e conforto',['Confortável','Inquieto','Agitado','Curvado ou tenso','Rígido']]]},
+ fgs:{n:'Escala de caretas felina (Feline Grimace Scale)',max:10,cut:4,it:[['Posição das orelhas',['Voltadas para a frente','Levemente afastadas','Achatadas e giradas para fora']],['Aperto orbital',['Olhos abertos','Olhos parcialmente fechados','Olhos semicerrados e apertados']],['Tensão do focinho',['Relaxado e arredondado','Levemente tenso','Tenso, de forma elíptica']],['Posição dos bigodes',['Soltos e curvados','Levemente curvados ou retos','Retos e voltados para a frente']],['Posição da cabeça',['Acima da linha dos ombros','Alinhada aos ombros','Abaixo dos ombros ou inclinada para baixo']]]}
+};
+const RCP=[
+ {k:'r1',tit:'Cadela, 20 kg',proc:'Pós-ovariohisterectomia. MPA com metadona há 2 h, meloxicam no fim da cirurgia.',sc:'cmps',tp:[
+  {t:'Logo após a extubação',v:[['Temperatura','36,6 °C'],['FC','78 bpm'],['FR','14 mpm'],['SpO₂','93% em ar ambiente'],['Mucosas','róseas'],['Postura','decúbito lateral, levanta a cabeça']],d:'Ainda sonolenta, deglute bem, sem tremores.',a:[['Aquecimento ativo (ar forçado ou manta) até 37,5 °C',1,'T'],['O₂ por máscara ou flow-by até a SpO₂ passar de 95%',1],['Posicionar em decúbito esternal',1],['Reavaliar os parâmetros a cada 15 minutos',1],['Pontuar a dor pela escala agora',0],['Resgate analgésico imediato',0],['Alta para a internação',0]],ex:'Logo após a extubação, o efeito residual dos fármacos impede avaliar a dor com segurança. As prioridades são via aérea, oxigenação e temperatura.'},
+  {t:'30 minutos após a extubação',v:[['Temperatura','37,2 °C'],['FC','128 bpm'],['FR','36 mpm'],['SpO₂','97% em ar ambiente'],['Mucosas','róseas'],['Pressão sistólica','150 mmHg']],b:['Geme de vez em quando no canil.','Olha para a ferida repetidamente.','Com a guia, levanta-se devagar e reluta em andar.','Ao pressionar suavemente perto da incisão, rosna e protege a região.','Parece ansiosa.','Muda de posição o tempo todo, agitada.'],key:[2,1,2,3,3,2],a:[['Resgate analgésico: metadona 0,2 a 0,3 mg/kg IM ou IV',1],['Reavaliar a dor 30 a 60 minutos após o resgate',1],['Manter o aquecimento até 37,5 °C',1,'T'],['Sedar com acepromazina para acalmar',0],['Alta para a internação',0],['Nada a fazer: taquicardia é esperada após anestesia',0]],ex:'Escore 13 de 24, acima do limiar de 6. Taquicardia, taquipneia e hipertensão reforçam a dor. Sedar sem analgesia apenas mascara a dor.'},
+  {t:'60 minutos após a extubação',v:[['Temperatura','37,8 °C'],['FC','96 bpm'],['FR','22 mpm'],['SpO₂','98% em ar ambiente'],['Mucosas','róseas'],['Postura','em estação']],b:['Quieta no canil.','Olha para a ferida às vezes.','Levanta-se e anda devagar.','Ao toque perto da incisão, olha em volta.','Quieta, mas responde quando chamada.','Deitada, confortável.'],key:[0,1,2,1,1,0],a:[['Alta da sala de recuperação para a internação',1],['Reavaliar a dor a cada 2 a 4 horas',1],['Novo resgate analgésico',0],['Manter na sala de recuperação com O₂',0]],ex:'Escore 5 de 24, abaixo do limiar. Consciente, em estação, normotérmica e com dor controlada: cumpre os critérios de alta da recuperação.'}]},
+ {k:'r2',tit:'Gato, 4 kg',proc:'Pós-orquiectomia. MPA com metadona há 90 min, sem anti-inflamatório.',sc:'fgs',tp:[
+  {t:'Logo após a extubação',v:[['Temperatura','36,1 °C'],['FC','150 bpm'],['FR','18 mpm'],['SpO₂','95% em ar ambiente'],['Mucosas','róseas'],['Postura','decúbito lateral, pupilas dilatadas']],d:'Sonolento, sem tremores, reflexo de deglutição presente.',a:[['Aquecimento ativo até 37,5 °C',1,'T'],['Ambiente calmo e escuro, com pouca manipulação',1],['Reavaliar a cada 15 minutos',1],['Resgate analgésico imediato',0],['Ventilar com balão',0],['Alta para a internação',0]],ex:'Gatos perdem calor rapidamente; a hipotermia atrasa a recuperação e aumenta o desconforto e o consumo de O₂. Pupilas dilatadas são comuns após opioides em gatos.'},
+  {t:'20 minutos após a extubação',v:[['Temperatura','36,8 °C'],['FC','200 bpm'],['FR','40 mpm'],['SpO₂','97% em ar ambiente'],['Mucosas','róseas'],['Postura','esternal, encolhido no fundo da caixa']],b:['Orelhas levemente afastadas.','Olhos semicerrados e apertados.','Focinho levemente tenso.','Bigodes retos e voltados para a frente.','Cabeça abaixo da linha dos ombros.'],key:[1,2,1,2,2],a:[['Resgate analgésico: metadona 0,2 mg/kg ou buprenorfina 0,02 mg/kg',1],['Manter o aquecimento até 37,5 °C',1,'T'],['Reavaliar 30 a 60 minutos após o resgate',1],['Aguardar: gatos raramente sentem dor após castração',0],['Alta para a internação',0]],ex:'Escore 8 de 10, acima do limiar de 4. A castração dói, e gatos expressam dor de forma discreta: por isso a escala de caretas é essencial.'},
+  {t:'60 minutos após a extubação',v:[['Temperatura','37,6 °C'],['FC','170 bpm'],['FR','28 mpm'],['SpO₂','98% em ar ambiente'],['Mucosas','róseas'],['Postura','sentado, explorando a caixa']],b:['Orelhas voltadas para a frente.','Olhos abertos.','Focinho relaxado.','Bigodes levemente curvados.','Cabeça alinhada aos ombros.'],key:[0,0,0,1,1],a:[['Alta da sala de recuperação para a internação',1],['Reavaliar a dor a cada 2 a 4 horas',1],['Novo resgate analgésico',0],['Manter na sala de recuperação com O₂',0]],ex:'Escore 2 de 10: dor controlada. Normotérmico e alerta, pode deixar a recuperação.'}]},
+ {k:'r3',tit:'Buldogue francês, 11 kg',proc:'Pós-palatoplastia e rinoplastia (síndrome braquicefálica).',sc:'cmps',tp:[
+  {t:'Fim da cirurgia, vaporizador fechado',v:[['Temperatura','37,9 °C'],['FC','90 bpm'],['FR','16 mpm'],['SpO₂','99%, ainda intubado'],['Mucosas','róseas'],['Postura','esternal']],d:'Ainda intubado. Começa a deglutir repetidamente, levanta a cabeça e morde levemente a sonda.',a:[['Extubar agora, em decúbito esternal com a cabeça elevada',1],['Tracionar a língua para fora após extubar',1],['Deixar laringoscópio, sondas e material de traqueostomia prontos',1],['O₂ por flow-by e SpO₂ monitorada continuamente',1],['Extubar assim que o vaporizador foi fechado, ainda sem deglutição',0],['Deixar o paciente sozinho para acordar com calma',0]],ex:'Braquicefálicos devem ser extubados o mais tarde possível, quando já deglutem repetidamente e levantam a cabeça, e acompanhados de perto até estarem totalmente despertos.'},
+  {t:'15 minutos após a extubação',v:[['Temperatura','38,6 °C'],['FC','150 bpm'],['FR','44 mpm'],['SpO₂','88% em ar ambiente'],['Mucosas','levemente cianóticas'],['Postura','esternal, agitado']],d:'Ronco alto, esforço inspiratório com retração das comissuras labiais e agitação crescente.',a:[['O₂ suplementar e reposicionar com a cabeça e o pescoço estendidos',1],['Se não melhorar: sedação leve e reintubação',1],['Corticoide para edema de laringe, conforme o protocolo do serviço',2],['Sedação profunda com acepromazina e deixar no canil',0],['Resgate com metadona porque a agitação é dor',0],['Alta para a internação',0]],ex:'Sinais de obstrução de via aérea superior por edema e excesso de tecido mole. A agitação piora a obstrução e a obstrução aumenta a agitação: oxigênio, posição e, se preciso, reintubação.'},
+  {t:'45 minutos após a extubação',v:[['Temperatura','39,6 °C'],['FC','130 bpm'],['FR','40 mpm'],['SpO₂','96% em ar ambiente'],['Mucosas','róseas'],['Postura','esternal, respiração com ruído leve']],b:['Quieto no canil.','Ignora a região operada.','Levanta e anda normalmente.','Ao toque no focinho, olha em volta.','Quieto.','Inquieto.'],key:[0,0,0,1,1,1],a:[['Desligar o aquecimento e resfriar (ventilação, compressas úmidas)',1],['Internação com monitoração contínua de SpO₂ e respiração',1],['Resgate analgésico',0],['Manta térmica, porque a temperatura cai após a anestesia',0],['Alta para casa',0]],ex:'Hipertermia por esforço respiratório e pouca capacidade de dissipar calor é comum em braquicefálicos. A dor está controlada (3 de 24), mas a via aérea exige vigilância nas primeiras 24 horas.'}]}
+];
+const rcNew=()=>({i:0,ans:{}});
+const RS={cur:'r1',st:{}};
+function tpNew(){return {sc:{},act:{},done:false}}
+function tpEval(p,tp,a,temp){
+ const S2=tp.key?SCL[p.sc]:null,tot=S2?tp.key.reduce((x,y)=>x+y,0):null;
+ const mine=S2?S2.it.reduce((x,_,i)=>x+(a.sc[i]==null?0:+a.sc[i]),0):null;
+ const need=(o)=>o[2]==='T'&&temp!=null?(temp<37.5?1:2):o[1];
+ const req=tp.a.filter(o=>need(o)===1).length;
+ const hit=tp.a.filter((o,i)=>a.act[i]&&need(o)===1).length,wrong=tp.a.filter((o,i)=>a.act[i]&&need(o)===0).length;
+ return {tot,mine,scOk:S2?Math.abs(mine-tot)<=1:true,af:req?cl((hit-wrong)/req,0,1):1,hit,req,wrong,need};
+}
+function tpHtml(p,tp,a,temp,ns=""){
+ const S2=tp.key?SCL[p.sc]:null,R=a.done?tpEval(p,tp,a,temp):null;
+ const v=tp.v.map(([x,y])=>[x,x==='Temperatura'&&temp!=null?nf(temp,1)+' °C':y]);
+ const all=S2&&S2.it.every((_,i)=>a.sc[i]!=null);
+ return `<div class="card"><h3>${tp.t}</h3><div class="pt">${v.map(([x,y])=>`<div><small>${x}</small><b>${y}</b></div>`).join('')}</div>${tp.d?`<p style="margin:12px 0 0">${tp.d}</p>`:''}</div>
+ ${S2?`<div><h4>Comportamento observado</h4><div class="sign">${S2.it.map((it,i)=>`<div><span>${it[0]}</span><span>${tp.b[i]}</span></div>`).join('')}</div>
+ <h4>${S2.n}</h4><div class="pt" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${S2.it.map((it,i)=>`<div><small>${it[0]}</small><select id="${ns}rcs-${i}" data-act="rc-sc" data-i="${i}" ${a.done?'disabled':''}><option value="">Pontuar</option>${it[1].map((o,j)=>`<option value="${j}" ${a.sc[i]!=null&&+a.sc[i]===j?'selected':''}>${j} · ${o}</option>`).join('')}</select>${R&&+a.sc[i]!==tp.key[i]?`<span class="note bad">Esperado: ${tp.key[i]}</span>`:''}</div>`).join('')}</div>
+ <p style="margin:10px 0 0">Total: <b>${S2.it.reduce((x,_,i)=>x+(a.sc[i]==null?0:+a.sc[i]),0)} de ${S2.max}</b> · resgate a partir de ${S2.cut}</p></div>`:''}
+ <div><h4>Condutas</h4><div class="opts">${tp.a.map((o,i)=>{const n=R?R.need(o):null;return `<label class="opt ${R?(n===1?'g':a.act[i]&&n===0?'r':''):''}"><input type="checkbox" id="${ns}rca-${i}" data-act="rc-act" data-i="${i}" ${a.act[i]?'checked':''} ${a.done?'disabled':''}>${o[0]}</label>`}).join('')}</div></div>
+ ${R?`<div class="card"><h4 style="margin-top:0" class="${R.scOk&&R.af>=.75?'ok':'bad'}">${S2?(R.scOk?`Escore correto (${R.tot} de ${S2.max}). `:`Escore esperado: ${R.tot} de ${S2.max}; você marcou ${R.mine}. `):''}${R.hit} de ${R.req} condutas essenciais${R.wrong?`, ${R.wrong} inadequada${R.wrong>1?'s':''}`:''}.</h4><p style="margin:0">${tp.ex}</p></div>`:''}
+ <div class="row">${a.done?'':`<button class="btn p" type="button" data-act="rc-done" ${S2&&!all?'disabled':''}>Conferir avaliação</button>${S2&&!all?'<span class="note">Pontue todos os itens da escala.</span>':''}`}</div>`;
+}
+function rcAct(a,b,st){
+ if(a==='rc-sc'){st.sc[+b.dataset.i]=b.value===''?null:+b.value;return 1}
+ if(a==='rc-act'){st.act[+b.dataset.i]=b.checked;return 1}
+ return 0;
+}
+function renderRc(){
+ $('#rcl').innerHTML=RCP.map(p=>{const s=RS.st[p.k];const n=s?Object.values(s.ans).filter(x=>x.done).length:0;return `<button type="button" data-act="rc-pick" data-k="${p.k}" class="${RS.cur===p.k?'on':''}"><b>${p.tit}</b>${p.proc}<br><span class="note">${n?`${n} de ${p.tp.length} avaliações feitas`:'Não iniciado'}</span></button>`}).join('');
+ const p=RCP.find(x=>x.k===RS.cur),s=RS.st[p.k]||(RS.st[p.k]=rcNew()),tp=p.tp[s.i],a=s.ans[s.i]||(s.ans[s.i]=tpNew());
+ const done=p.tp.every((_,i)=>s.ans[i]&&s.ans[i].done);
+ let sum='';
+ if(done){const r=p.tp.map((t,i)=>tpEval(p,t,s.ans[i]));const pts=r.reduce((x,y)=>x+(y.scOk?1:0)+y.af*2,0);sum=`<div class="card"><h3>Resumo da recuperação</h3><p style="margin:0">Pontuação: <b>${Math.round(pts/(p.tp.length*3)*100)} de 100</b> (escalas de dor e condutas em ${p.tp.length} avaliações).</p></div>`}
+ $('#rcb').innerHTML=`<ol class="steps" style="margin:0">${p.tp.map((t,i)=>`<li class="${i===s.i?'cur':s.ans[i]&&s.ans[i].done?'dn':''}">${t.t}</li>`).join('')}</ol>`+tpHtml(p,tp,a)+(a.done?`<div class="row">${s.i<p.tp.length-1?`<button class="btn p" type="button" data-act="rc-next">Próxima avaliação</button>`:''}<button class="btn" type="button" data-act="rc-redo">Recomeçar este paciente</button></div>`:'')+sum;
+}
+$('#v-recuperacao').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='rc-pick'){RS.cur=b.dataset.k;renderRc();return}
+ const s=RS.st[RS.cur];
+ if(a==='rc-done'){s.ans[s.i].done=true;renderRc()}
+ if(a==='rc-next'){s.i++;renderRc();$('#rcb').scrollIntoView({block:'start'})}
+ if(a==='rc-redo'){RS.st[RS.cur]=rcNew();renderRc()}
+});
+$('#v-recuperacao').addEventListener('change',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const s=RS.st[RS.cur];
+ if(rcAct(b.dataset.act,b,s.ans[s.i]))renderRc();
+});
+
+/* ================= simulação ================= */
+const STEPS=['Caso','Checagem do aparelho','Avaliação','Pré-anestesia','Indução','Intubação','Circuito','Cirurgia e recuperação','Pós-anestésico','Relatório'];
+const stage=$('#stage');
+function log(msg,k=''){const t=S.ph?S.ph.t:0;S.log.push({t:Math.round(t*10)/10,m:msg,k})}
+function red(){let r=1;for(const d of DR)if(S.mpa.sel[d.k]&&doseOk(d))r*=1-d.red;return Math.min(.45,1-r)}
+function doseOk(d){const v=+S.mpa.dose[d.k],[a,b]=d.r[S.c];return v>=a*0.999&&v<=b*1.001}
+function req(){return C().prop*(1-red()*0.8)}
+function di(){return S.ind.mg/req()}
+function renderSteps(){
+ $('#steps').innerHTML=STEPS.map((s,i)=>`<li class="${i===S.st?'cur':i<S.st?'dn':''}">${s}</li>`).join('');
+ const c=$('#steps .cur');if(c)c.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function renderSim(){
+ renderSteps();
+ const f=[stCase,stChk,stAsa,stMpa,stInd,stInt,stCirc,stLive,stPos,stRep][S.st];
+ stage.innerHTML=f();
+ if(S.st===7)initLive();
+ if(S.st===9)drawRep();
+}
+function go(n){S.st=n;renderSim();window.scrollTo({top:$('#v-simulacao').offsetTop-8})}
+
+function stCase(){
+ return `<div><h2>Escolha o caso</h2><p class="lead">Você é o anestesista. Cada etapa tem feedback; no fim, um relatório mostra o que deu certo e o que pode melhorar. Os dados dos pacientes são fictícios.</p></div>
+ <div class="case">${Object.values(CASES).map(c=>`<button type="button" data-act="case" data-c="${c.id}"><b>${c.tit}</b>${c.proc}<br><span class="note">${c.id==='cao'?'Circuito circular, cirurgia de cerca de 45 min, hemorragia e obstrução da sonda.':'Circuito sem reinalação, intubação de gato, desconexão do circuito e hipotermia.'}</span></button>`).join('')}</div>`;
+}
+function stChk(){
+ return `<div><h2>Checagem do aparelho</h2><p class="lead">Antes de buscar o paciente, confira a estação. Para cada achado, decida se está conforme ou se precisa de correção. O que você deixar passar vai aparecer durante a cirurgia.</p></div>
+ <div>${CHK.map(c=>{const v=S.chk[c.k];const shown=S.chkOk;const right=v===(c.ok?'ok':'fx');
+ return `<div class="chk"><h4>${c.t}</h4><p>${c.f}</p><div class="opts"><label class="opt"><input type="radio" name="ck-${c.k}" id="ck-${c.k}-ok" data-act="ck" data-k="${c.k}" value="ok" ${v==='ok'?'checked':''} ${shown?'disabled':''}>Conforme</label><label class="opt"><input type="radio" name="ck-${c.k}" id="ck-${c.k}-fx" data-act="ck" data-k="${c.k}" value="fx" ${v==='fx'?'checked':''} ${shown?'disabled':''}>${c.fx}</label></div>${shown?`<div class="fb ${right?'ok':'bad'}">${right?'Certo.':'Não.'} ${c.why}</div>`:''}</div>`}).join('')}</div>
+ <div class="row">${S.chkOk?`<button class="btn p" data-act="go" data-n="2" type="button">Seguir para a avaliação</button>`:`<button class="btn p" data-act="chkdone" type="button" ${Object.keys(S.chk).length<CHK.length?'disabled':''}>Conferir respostas</button><span class="note">${Object.keys(S.chk).length} de ${CHK.length} itens respondidos</span>`}</div>`;
+}
+function stAsa(){
+ const st=S.sev;
+ return `<div><h2>Avaliação pré-anestésica</h2><p class="lead">Examine o paciente antes de definir o protocolo. Um exame completo vale pontos no relatório.</p></div>${evHtml(VC(),st)}
+ <div class="row">${st.done?`<button class="btn p" data-act="go" data-n="3" type="button">Seguir para a medicação pré-anestésica</button>`:`<button class="btn p" data-act="asadone" type="button" ${st.asa?'':'disabled'}>Conferir avaliação</button>`}</div>`;
+}
+function stMpa(){
+ const c=C(),M=S.mpa;
+ const rows=DR.map(d=>{
+  const on=!!M.sel[d.k],[a,b]=d.r[S.c];
+  const cv=on&&M.dose[d.k]?(+M.dose[d.k]*c.kg/d.conc):null;
+  let fb='';
+  if(M.done&&on){
+   const dok=doseOk(d),vok=cv!=null&&Math.abs(+M.vol[d.k]-cv)<=Math.max(cv*0.1,0.011);
+   fb=`<div class="fb ${dok&&vok?'ok':'bad'}">${dok?'Dose dentro da faixa.':`Dose fora da faixa (${nf(a,a<1?2:0)} a ${nf(b,b<1?2:0)} ${d.u}).`} ${vok?'Volume correto.':cv!=null?`Volume correto: ${nf(cv,2)} mL.`:''}</div>`;
+  }
+  return `<tr><td><label class="opt" style="border:0;padding:0"><input type="checkbox" id="mp-${d.k}" data-act="msel" data-k="${d.k}" ${on?'checked':''} ${M.done?'disabled':''}><span><b>${d.n}</b><br><span class="note">${d.cls}</span></span></label></td>
+  <td><input type="number" id="md-${d.k}" inputmode="decimal" step="any" min="0" data-act="mdose" data-k="${d.k}" value="${esc(M.dose[d.k]??'')}" ${on&&!M.done?'':'disabled'} aria-label="Dose de ${d.n} em ${d.u}"><span class="note">${d.u}</span></td>
+  <td><input type="number" id="mv-${d.k}" inputmode="decimal" step="any" min="0" data-act="mvol" data-k="${d.k}" value="${esc(M.vol[d.k]??'')}" ${on&&!M.done?'':'disabled'} aria-label="Volume de ${d.n} em mL"><span class="note">mL</span>${fb}</td></tr>`}).join('');
+ const sel=DR.filter(d=>M.sel[d.k]);
+ let gen='';
+ if(M.done){
+  const op=sel.some(d=>d.op);
+  gen=`<div class="card"><h4 style="margin-top:0">Comentário do docente</h4><p>${op?'O protocolo inclui um opioide, o que garante analgesia para um procedimento cirúrgico.':'Faltou um opioide: para cirurgia, a MPA deve incluir analgesia (por exemplo, metadona).'} ${M.sel.ace&&M.sel.dex?'Associar acepromazina e dexmedetomidina não é necessário: ambos sedam e somam efeitos cardiovasculares.':''} ${M.sel.dex?'A dexmedetomidina reduz bastante a necessidade de anestésico, mas causa vasoconstrição, bradicardia reflexa e às vezes bloqueio AV de 2º grau: observe o ECG.':''} ${M.sel.ace?'A acepromazina causa vasodilatação: fique atento à pressão arterial.':''}</p><p style="margin:0">Redução estimada da necessidade de anestésico com este protocolo: <b>${Math.round(red()*100)}%</b>.</p></div>`;
+ }
+ return `<div><h2>Medicação pré-anestésica</h2><p class="lead">Monte o protocolo para ${c.esp} de ${c.kg} kg. Escolha os fármacos, escreva a dose e calcule o volume em mL (dose × peso ÷ concentração). Consulte a referência rápida se precisar.</p></div>
+ <div class="tw"><table class="stack"><thead><tr><th>Fármaco</th><th>Dose</th><th>Volume</th></tr></thead><tbody>${rows}</tbody></table></div>${gen}
+ <div class="row">${M.done?`<button class="btn p" data-act="go" data-n="4" type="button">Aplicar a MPA e seguir para a indução</button>`:`<button class="btn p" data-act="mpadone" type="button" ${sel.length?'':'disabled'}>Conferir protocolo</button>`}</div>`;
+}
+function indSigns(x){
+ if(S.ind.rapid)return [['Consciência','inconsciente'],['Respiração','apneia'],['Mucosas','pálidas'],['Pulso','fraco'],['Tônus mandibular','flácido']];
+ if(x<0.01)return [['Consciência','sedado, responde ao toque'],['Respiração','regular'],['Tônus mandibular','firme'],['Reflexo palpebral','presente'],['Deglutição','presente']];
+ if(x<0.45)return [['Consciência','muito sedado'],['Respiração','regular'],['Tônus mandibular','firme'],['Reflexo palpebral','presente'],['Deglutição','presente']];
+ if(x<0.9)return [['Consciência','inconsciente, alguns movimentos de pedalagem'],['Respiração','irregular'],['Tônus mandibular','moderado'],['Reflexo palpebral','presente'],['Deglutição','presente, fraca']];
+ if(x<1.5)return [['Consciência','inconsciente'],['Respiração','regular, mais lenta'],['Tônus mandibular','reduzido'],['Reflexo palpebral','discreto'],['Deglutição','ausente']];
+ return [['Consciência','inconsciente'],['Respiração','apneia'],['Tônus mandibular','flácido'],['Reflexo palpebral','ausente'],['Mucosas','pálidas']];
+}
+function stInd(){
+ const c=C(),I=S.ind,mg=I.mg,gi=I.rapid?6:di()<.01?0:gIdx(di()*1.05);
+ return `<div><h2>Indução com propofol</h2><p class="lead">Propofol 10 mg/mL, IV, aplicado lentamente e a efeito. Observe os sinais a cada dose: o paciente passa pelo estágio II de Guedel até chegar ao plano 1 do estágio III, quando a deglutição desaparece e é possível intubar.</p></div>
+ <div class="two"><div class="card"><h3>Sinais do paciente</h3><div class="two" style="gap:12px;align-items:center"><div>${eyeSvg(gi,false)}</div><div class="sign">${indSigns(di()).map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('')}</div></div>
+ <p style="margin-top:14px">Total aplicado: <b>${nf(mg,1)} mg/kg</b> · ${nf(mg*c.kg,0)} mg · ${nf(mg*c.kg/10,1)} mL</p>${I.msg?`<p class="fb">${I.msg}</p>`:''}</div>
+ <div class="ctl"><button class="btn p" data-act="prop" type="button" ${I.rapid?'disabled':''}>Aplicar 1 mg/kg lentamente (${nf(c.kg/10,1)} mL em 20 a 30 s)</button>
+ <button class="btn" data-act="propfast" type="button" ${I.rapid||mg>0?'disabled':''}>Aplicar 6 mg/kg em bolus rápido</button>
+ ${I.rapid?`<button class="btn a" data-act="ventind" type="button">Intubar com urgência e ventilar com O₂</button>`:''}
+ <button class="btn" data-act="go" data-n="5" type="button" ${mg>0?'':'disabled'}>Seguir para a intubação</button></div></div>`;
+}
+function stInt(){
+ const c=C(),I=S.ind;
+ const tube=c.tubes.map(t=>`<label class="opt"><input type="radio" name="tb" id="tb-${String(t).replace('.','-')}" data-act="tube" value="${t}" ${+I.tube===t?'checked':''} ${I.intub?'disabled':''}>${nf(t,1)} mm</label>`).join('');
+ const conf=[['cap','Capnografia: onda de CO₂ a cada respiração'],['aus','Ausculta torácica bilateral'],['emb','Condensação no interior da sonda'],['pal','Palpar só uma estrutura tubular no pescoço']];
+ const cuff=[['20','Insuflar até cessar o vazamento a 20 cmH₂O'],['10','Insuflar com 10 mL de ar'],['0','Não insuflar o balonete']];
+ return `<div><h2>Intubação orotraqueal</h2><p class="lead">Paciente em decúbito esternal, cabeça e pescoço estendidos, língua tracionada. Escolha a sonda e faça a laringoscopia.</p></div>
+ <div class="two"><div><h4>Sonda endotraqueal (diâmetro interno)</h4><div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${tube}</div>
+ ${c.id==='gato'?`<h4>Preparo da laringe</h4><label class="opt"><input type="checkbox" id="lido" data-act="lido" ${I.lido?'checked':''} ${I.intub?'disabled':''}>Aplicar lidocaína tópica nas aritenoides e aguardar 60 s</label>`:''}
+ <div class="row" style="margin-top:14px"><button class="btn p" data-act="intub" type="button" ${I.tube&&!I.intub?'':'disabled'}>Fazer a laringoscopia e intubar</button>${I.intub?'':`<button class="btn" data-act="go" data-n="4" type="button">Voltar à indução</button>`}</div>
+ ${I.msg?`<p class="fb">${I.msg}</p>`:''}</div>
+ <div ${I.intub?'':'hidden'}><h4>Como você confirma a posição?</h4><div class="opts">${conf.map(([k,t])=>`<label class="opt"><input type="radio" name="cf" id="cf-${k}" data-act="conf" value="${k}" ${I.conf===k?'checked':''}>${t}</label>`).join('')}</div>
+ <h4>Balonete</h4><div class="opts">${cuff.map(([k,t])=>`<label class="opt"><input type="radio" name="cu" id="cu-${k}" data-act="cuff" value="${k}" ${I.cuff===k?'checked':''}>${t}</label>`).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="btn p" data-act="go" data-n="6" type="button" ${I.conf&&I.cuff?'':'disabled'}>Conectar ao aparelho</button></div></div></div>`;
+}
+function stCirc(){
+ const c=C(),m=S.m;
+ return `<div><h2>Circuito e manutenção</h2><p class="lead">Paciente intubado, ${c.esp} de ${c.kg} kg. Configure a estação antes de liberar a cirurgia. O vaporizador é de isoflurano (CAM de cerca de ${nf(c.mac,1)}% na espécie, antes da redução pela MPA).</p></div>
+ <div class="two"><div class="ctl">
+  <div><h4>Circuito</h4><div class="opts"><label class="opt"><input type="radio" name="ci" id="ci-circ" data-act="m" data-f="circ" value="circ" ${m.circ==='circ'?'checked':''}>Circular, com reinalação e cal sodada</label><label class="opt"><input type="radio" name="ci" id="ci-sem" data-act="m" data-f="circ" value="sem" ${m.circ==='sem'?'checked':''}>Sem reinalação (Baraka)</label></div></div>
+  <div><h4>Balão reservatório</h4><select id="m-bag" data-act="m" data-f="bag"><option value="">Escolha</option>${[.5,1,2,3,5].map(b=>`<option value="${b}" ${m.bag!==''&&+m.bag===b?'selected':''}>${nf(b,1)} L</option>`).join('')}</select></div>
+ </div><div class="ctl">
+  <div><h4>Fluxo de O₂ (L/min)</h4><input type="number" id="m-flow" step="0.1" min="0.1" max="10" data-act="m" data-f="flow" value="${esc(m.flow)}"></div>
+  <div><h4>Vaporizador de isoflurano, ajuste inicial (%)</h4><input type="number" id="m-vap" step="0.25" min="0" max="5" data-act="m" data-f="vap" value="${esc(m.vap)}"></div>
+  <div><h4>Taxa de fluido (mL/kg/h)</h4><select id="m-fl" data-act="m" data-f="fl"><option value="">Escolha</option>${[0,3,5,10,20].map(b=>`<option value="${b}" ${m.fl!==''&&+m.fl===b?'selected':''}>${b} mL/kg/h</option>`).join('')}</select></div>
+ </div></div>
+ <div class="row"><button class="btn p" data-act="start" type="button" ${m.circ&&m.bag&&m.flow&&m.vap!==''&&m.fl!==''?'':'disabled'}>Ligar o paciente e liberar a cirurgia</button></div>`;
+}
+
+/* ---------- ao vivo ---------- */
+function stLive(){
+ const c=C();
+ return `<div class="row" style="justify-content:space-between"><div><h2>Cirurgia e recuperação</h2><p class="lead" style="margin:0">${c.tit} · ${c.proc}. Mantenha o plano cirúrgico, leia o monitor, responda às intercorrências e conduza a recuperação até a extubação.</p></div>
+ <div class="row"><button class="btn p" id="run" data-act="run" type="button">Pausar</button><button class="btn sm" data-act="spd" data-s="0.5" type="button">0,5×</button><button class="btn sm" data-act="spd" data-s="1" type="button">1×</button><button class="btn sm" data-act="spd" data-s="2" type="button">2×</button></div></div>
+ <div class="tl"><div class="pr" id="tlp"></div>${c.ev.map(e=>`<i style="left:${e.t/(c.dur+20)*100}%"></i>`).join('')}<i style="left:${c.dur/(c.dur+20)*100}%;background:var(--ink)"></i><span id="tlt">0 min</span></div>
+ <div class="alert" id="al" aria-live="polite">${esc(S.ph&&S.ph.lastMsg||'Paciente conectado ao circuito. Monitor ligado.')}</div>
+ <div class="live"><div class="stage" style="gap:14px">
+  <div class="mon"><canvas id="cv" aria-label="Curvas do monitor: ECG, pletismografia e capnografia"></canvas><div class="nums" id="nums"></div></div>
+  <div class="two"><div class="card"><h3>Sinais clínicos</h3><div id="sgeye" style="max-width:200px"></div><div class="sign" id="sg"></div>
+   <button class="btn" style="margin-top:12px;width:100%" data-act="gq" type="button">Classificar o plano (Guedel)</button><div id="gqo"></div>
+   <label class="opt" style="margin-top:12px"><input type="checkbox" id="hint" data-act="hint" ${S.hint?'checked':''}>Mostrar dicas do instrutor</label><p class="fb" id="hn"></p></div>
+  <div><h3>Registro</h3><div class="log" id="lg"></div></div></div>
+ </div>
+ <div class="card ctl"><h3>Controles</h3>
+  <div><label for="c-vap"><span>Vaporizador de isoflurano</span><span id="o-vap"></span></label><input type="range" id="c-vap" min="0" max="5" step="0.25" data-act="cv"></div>
+  <div><label for="c-flow"><span>Fluxo de O₂</span><span id="o-flow"></span></label><input type="range" id="c-flow" min="0.2" max="5" step="0.1" data-act="cf"></div>
+  <div><label for="c-fl"><span>Fluido</span><span id="o-fl"></span></label><input type="range" id="c-fl" min="0" max="20" step="1" data-act="cfl"></div>
+  <h4 style="margin:0">Tratamento</h4>
+  <div class="row"><button class="btn" data-act="bolus" type="button">Bolus de cristaloide (${c.bol} mL/kg em 15 min)</button>
+  <button class="btn" data-act="atro" type="button">Atropina 0,02 mg/kg IV</button>
+  <button class="btn" data-act="lido2" type="button">Lidocaína IV (sem vasoconstritor)</button>
+  <button class="btn" data-act="vent" type="button">Ventilação manual (3 min)</button>
+  <button class="btn" id="b-manta" data-act="manta" type="button">Manta térmica</button></div>
+  <h4 style="margin:0">Via aérea e equipamento</h4>
+  <div class="row"><button class="btn" data-act="sonda" type="button">Checar a sonda e aspirar</button>
+  <button class="btn" data-act="recon" type="button">Checar as conexões do circuito</button>
+  <button class="btn a" id="b-apl" data-act="aplopen" type="button" hidden>Abrir a válvula APL</button>
+  <button class="btn a" id="b-o2" data-act="o2" type="button" hidden>Trocar o cilindro / ligar à rede</button>
+  <button class="btn a" id="b-cal" data-act="calx" type="button" hidden>Aumentar o fluxo e trocar a cal após a cirurgia</button></div>
+  <button class="btn p" id="b-ext" data-act="ext" type="button" hidden>Extubar</button>
+ </div></div>`;
+}
+let live=null,numT=0;
+function phys0(){
+ const c=C(),I=S.ind,dex=!!(S.mpa.sel.dex&&doseOk(DR[1]));
+ return {t:0,fe:0,prop:Math.min(di(),1.8),fio2:.95,etco2:40,fico2:0,spo2:98,map:80,hr:c.hr,rr:c.rr,D:1,temp:c.temp-0.3,paw:2,
+  apl:S.chk.apl==='fx',o2:S.chk.cil==='fx',calOk:S.chk.cal==='fx',leak:S.chk.vaz!=='fx',bleed:0,bol:0,atro:0,lido:0,vent:0,manta:false,apn:I.rapid?3:0,apnT:0,
+  dexB:dex?12:0,dex,vap:+S.m.vap,flow:+S.m.flow,fl:+S.m.fl,obst:false,disc:false,ecg:'n',
+  st:{tgt:0,tot:0,hypo:0,hypox:0,hyperc:0,brady:0,tmin:c.temp,mov:0,baro:false,o2gone:false,o2T:-1,o2fix:-1,aplfix:-1,bolus:0,atro:0,vent:0,bleedT:-1,bleedFix:-1,obstT:-1,obstFix:-1,discT:-1,discFix:-1,gn:0,gok:0,vpc:0},
+  ev:{},rec:false,vapOffT:-1,ext:false,extD:0,swal:false,stim:0,lastMsg:''};
+}
+function initLive(){
+ if(!S.ph){S.ph=phys0();log('Paciente conectado. Vaporizador em '+nf(S.ph.vap,2)+'%, O₂ a '+nf(S.ph.flow,1)+' L/min.')}
+ const p=S.ph;
+ live=mkMon($('#cv'));
+ $('#c-vap').value=p.vap;$('#c-flow').value=p.flow;$('#c-fl').value=p.fl;
+ updUI(true);
+}
+function setAlert(m){const a=$('#al');if(a)a.textContent=m;S.ph.lastMsg=m}
+function step(dt){
+ const c=C(),p=S.ph,st=p.st;
+ p.t+=dt;const t=p.t;
+ p.stim=0;let vag=0;
+ if(!p.rec)c.ev.forEach((e,i)=>{
+  if(t>=e.t&&!p.ev[i]){p.ev[i]=1;setAlert(e.m);log(e.m,'ev');
+   if(e.bleed){p.bleed=24;st.bleedT=t}
+   if(e.obst){p.obst=true;st.obstT=t}
+   if(e.disc){p.disc=true;st.discT=t}}
+  if(e.d&&t>=e.t&&t<e.t+e.d){p.stim=Math.max(p.stim,e.s*(1-((t-e.t)/e.d)*0.4));if(e.vag)vag=1}
+ });
+ if(!p.o2&&t>=c.o2end&&!st.o2gone){st.o2gone=true;st.o2T=t;setAlert('O fluxômetro caiu a zero: o cilindro de O₂ acabou.');log('Cilindro de O₂ vazio: sem fluxo de gás fresco.','bad')}
+ const o2on=p.o2||!st.o2gone,flow=o2on?p.flow:0,circ=S.m.circ==='circ';
+ let eff=circ?Math.min(.85,.45+.15*flow):.85;if(p.leak&&circ)eff*=.8;
+ const tau=p.disc?3:flow<=0?25:circ?8/(flow+.3):1.5;
+ const tgt=p.disc||flow<=0?0:p.vap*eff;
+ p.fe+=(tgt-p.fe)*(1-Math.exp(-dt/tau));
+ p.prop*=Math.exp(-dt*Math.LN2/4);
+ p.dexB*=Math.exp(-dt/20);
+ const mac=c.mac*(1-red());
+ let D=p.fe/mac+p.prop*.9;
+ if(p.temp<36.5)D*=1+(36.5-p.temp)*.06;
+ p.D=D;
+ const De=D-p.stim;
+ if(p.stim>0&&De<.75&&!p.rec){
+  const k='mv'+c.ev.findIndex(e=>t>=e.t&&t<e.t+(e.d||0));
+  if(!p.ev[k]){p.ev[k]=1;st.mov++;setAlert('O paciente se moveu durante o estímulo cirúrgico.');log('Movimento do paciente durante o estímulo: plano superficial.','bad')}
+ }
+ if(circ&&!p.apl&&!p.disc){p.paw+=flow*3.2*dt;if(p.paw>40&&!st.baro){st.baro=true;log('Pressão no circuito acima de 40 cmH₂O: risco de barotrauma.','bad')}}
+ else p.paw+=((p.disc?0:2)-p.paw)*(1-Math.exp(-dt/.3));
+ p.paw=cl(p.paw,0,60);
+ p.apn=Math.max(0,p.apn-dt);p.vent=Math.max(0,p.vent-dt);p.atro=Math.max(0,p.atro-dt);p.lido=Math.max(0,p.lido-dt);
+ const apnea=p.apn>0||D>2.1;
+ let rr=apnea?0:cl(c.rr*(1-.45*(D-1))+p.stim*8,3,40);
+ if(p.rec&&D<.6)rr=c.rr+4;
+ p.rr=p.vent>0&&!p.disc?10:rr;
+ let fico=0;
+ if(circ&&!p.calOk&&t>10)fico=Math.min(7,(t-10)*.5)*(p.flow>=1.5&&o2on?.4:1);
+ if(!circ&&flow<c.kg*.2)fico=cl((c.kg*.2-flow)/(c.kg*.2)*14,0,14);
+ if(!o2on)fico=Math.max(fico,8);
+ p.fico2+=(fico-p.fico2)*(1-Math.exp(-dt/1.5));
+ let ce=38+14*Math.max(0,D-1.15)+(circ&&c.kg<7?5:0)+(p.obst?20:0);
+ if(apnea&&p.vent<=0)ce=Math.min(95,p.etco2+3.5*dt*10);
+ if(p.vent>0&&!p.obst&&!p.disc)ce=37;
+ p.etco2+=(ce+p.fico2*.8-p.etco2)*(1-Math.exp(-dt/1.6));
+ p.fio2+=((p.disc?.21:o2on?.95:.12)-p.fio2)*(1-Math.exp(-dt/(o2on?.8:2.5)));
+ let so=p.fio2>=.4?98.5:98.5-(.4-p.fio2)*(p.disc?40:135);
+ if(p.obst)so-=5;
+ if(apnea&&p.vent<=0)so=Math.min(so,p.apnT>2?78:95);
+ p.apnT=apnea&&p.vent<=0?p.apnT+dt:0;
+ if(p.ext&&p.extD>.6)so=Math.min(so,91);
+ p.spo2+=(cl(so,40,99)-p.spo2)*(1-Math.exp(-dt/1.2));
+ p.bol*=Math.exp(-dt/15);
+ const flB=Math.min(p.fl,10)*.6,pawP=Math.max(0,p.paw-12)*1.1;
+ let map=125-40*D+30*p.stim+flB+p.bol-p.bleed+(p.atro>0?6:0)+p.dexB-pawP-(p.spo2<85?(85-p.spo2)*.5:0);
+ if(S.ind.rapid&&t<4)map-=18*(1-t/4);
+ if(S.mpa.sel.ace)map-=4;
+ p.map+=(cl(map,22,170)-p.map)*(1-Math.exp(-dt/.6));
+ let hr=c.hr*(1-.12*(D-1))*(p.dex?1-.28*Math.exp(-t/40):1)+40*p.stim;
+ if(vag&&p.atro<=0){hr*=.55;if(!p.ev['vg'+Math.floor(t/50)]){p.ev['vg'+Math.floor(t/50)]=1;log('Bradicardia vagal durante a tração.','bad')}}
+ if(p.atro>0)hr+=c.hr*.3;
+ if(p.map<60&&D<1.6)hr+=8;
+ if(p.temp<37)hr-=(37-p.temp)*6;
+ if(p.rec&&D<.5)hr=c.hr*1.05;
+ p.hr+=(cl(hr,25,260)-p.hr)*(1-Math.exp(-dt/.4));
+ p.temp-=(p.manta?.012:c.cool)*dt;if(p.rec&&p.manta)p.temp+=.01*dt;
+ // ritmo no ECG
+ const vpc=(p.spo2<88||p.etco2>62||(p.stim>0&&De<.6)||p.bleed>12&&p.map<55)&&p.lido<=0;
+ p.ecg=p.dex&&t<8&&p.atro<=0?'bav2':vpc?'vpc':'n';
+ if(p.ecg==='vpc'&&!p.ev['vpc'+Math.floor(t/5)]){p.ev['vpc'+Math.floor(t/5)]=1;st.vpc+=1}
+ if(!p.rec){
+  st.tot+=dt;if(D>=.95&&D<=1.6)st.tgt+=dt;
+  if(p.map<60)st.hypo+=dt;if(p.spo2<92)st.hypox+=dt;if(p.etco2>55)st.hyperc+=dt;
+  if(p.hr<c.lim.hr[0])st.brady+=dt;
+ }
+ st.tmin=Math.min(st.tmin,p.temp);
+ if(!p.rec&&t>=c.dur){p.rec=true;p.recT=t;setAlert('Cirurgia encerrada. Conduza a recuperação: feche o vaporizador, mantenha o O₂ e extube no momento certo.');log('Fim da cirurgia. Início da recuperação.','ev')}
+ if(p.rec&&p.vap===0&&p.vapOffT<0)p.vapOffT=t;
+ if(p.rec&&D<.6&&!p.swal){p.swal=true;log('Reflexo de deglutição presente.','ev')}
+ if(p.rec&&t>c.dur+40&&!p.ext)doExt();
+}
+function liveState(){
+ const p=S.ph;
+ return {hr:p.hr,rr:p.disc?0:p.rr,rrShow:p.disc?0:p.rr,etco2:p.disc?0:p.etco2,fico2:p.disc?0:p.fico2,map:p.map,spo2:p.spo2,temp:p.temp,paw:p.paw,iso:p.disc?0:p.fe,ecg:p.ecg,cap:p.disc?'flat':p.obst?'shark':'n'};
+}
+function signs(){
+ const p=S.ph,D=p.D,g=GD[gIdx(D)];
+ const resp=p.rr===0?'apneia':p.vent>0?'ventilação manual':g.r[4]?'diafragmática, espasmódica':g.r[3]?'superficial, com pausa':g.r[2]>.5?'irregular':p.rr<8?'lenta':'regular';
+ return [['Respiração',resp+(p.disc?' (o tórax se move)':'')],['Olho',g.olho],['Pupila',g.pup],['Reflexo palpebral',g.pal],['Deglutição',D<.6?'presente':'ausente'],['Tônus mandibular',g.ton],['Mucosas',p.spo2<88?'cianóticas':p.map<55?'pálidas':'róseas'],['TPC',p.map<55?'acima de 2 s':'menos de 2 s']];
+}
+function hintTxt(){
+ const p=S.ph,c=C(),D=p.D,h=[];
+ h.push(`${GD[gIdx(D)].n} (${GD[gIdx(D)].s}); ${nf(D,2)} CAM equivalente, alvo 0,95 a 1,6. Isoflurano expirado ${nf(p.fe,2)}%.`);
+ if(!p.rec){if(D<.95)h.push('Aprofunde: aumente o vaporizador; no circuito circular, suba o fluxo para a mudança chegar mais rápido.');if(D>1.6)h.push('Profundo demais: reduza o vaporizador.')}
+ if(p.disc)h.push('Capnograma plano com o tórax se movendo: desconexão. Cheque as conexões do circuito.');
+ if(p.obst)h.push('Capnograma em barbatana de tubarão: obstrução parcial da sonda. Cheque a sonda e aspire.');
+ if(p.ecg==='bav2')h.push('Ondas P sem QRS: bloqueio AV de 2º grau pela dexmedetomidina. Avalie a pressão antes de tratar.');
+ if(p.ecg==='vpc')h.push('Complexos ventriculares prematuros: corrija a causa (hipóxia, hipercapnia, plano superficial, hipotensão); lidocaína sem vasoconstritor IV se persistirem.');
+ if(p.map<60)h.push(p.bleed>0?'Hipotensão por hemorragia: bolus de cristaloide e menos anestésico.':'Hipotensão: reduza o vaporizador e considere bolus de cristaloide.');
+ if(p.hr<c.lim.hr[0])h.push('Bradicardia: se ligada à tração, peça ao cirurgião para aliviar e considere atropina.');
+ if(p.fico2>2&&!p.disc)h.push('CO₂ inspirado acima de zero: cal esgotada ou fluxo insuficiente no circuito sem reinalação.');
+ else if(p.etco2>55&&!p.obst)h.push('Hipoventilação: ventile manualmente e avalie a profundidade.');
+ if(p.paw>12)h.push('Pressão no circuito subindo: confira a válvula APL.');
+ if(p.spo2<92)h.push('Hipoxemia: confira o fornecimento de O₂ e a ventilação.');
+ if(p.temp<37&&!p.manta)h.push('Hipotermia: ligue a manta térmica.');
+ if(p.rec)h.push(p.vap>0?'Feche o vaporizador e mantenha o O₂.':p.swal?'Deglutição presente: hora de extubar.':'Aguarde o retorno do reflexo de deglutição.');
+ return h.join(' ');
+}
+function updUI(all){
+ const p=S.ph,c=C();if(!p||!$('#nums'))return;
+ $('#nums').innerHTML=numsHtml(liveState(),c.lim.hr);
+ $('#sg').innerHTML=signs().map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('');
+ const gi=gIdx(p.D);if($('#sgeye').dataset.i!==String(gi)){$('#sgeye').dataset.i=gi;$('#sgeye').innerHTML=eyeSvg(gi,false)}
+ $('#hn').textContent=S.hint?hintTxt():'';
+ $('#o-vap').textContent=nf(p.vap,2)+'%';$('#o-flow').textContent=nf(p.flow,1)+' L/min';$('#o-fl').textContent=p.fl+' mL/kg/h';
+ const span=c.dur+20;$('#tlp').style.width=Math.min(100,p.t/span*100)+'%';$('#tlt').textContent=Math.floor(p.t)+' min'+(p.rec?' · recuperação':'');
+ $('#b-apl').hidden=p.apl||S.m.circ!=='circ';$('#b-o2').hidden=!(p.st.o2gone&&!p.o2);$('#b-ext').hidden=!p.rec;
+ $('#b-cal').hidden=!(S.m.circ==='circ'&&!p.calOk&&p.fico2>2&&!p.calAck);
+ $('#b-manta').classList.toggle('on',p.manta);$('#b-manta').textContent=p.manta?'Manta térmica ligada':'Ligar manta térmica';
+ $('#run').textContent=S.paused?'Continuar':'Pausar';
+ document.querySelectorAll('[data-act=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.spd));
+ $('#gqo').innerHTML=S.gq?`<p class="note" style="margin:10px 0 0">Pelos sinais e pelo monitor, em que plano está o paciente?</p><div class="stg">${GSH.map((s,i)=>`<button type="button" data-act="gpick" data-i="${i}">${s}</button>`).join('')}</div>`:'';
+ if(all||S.log.length!==+$('#lg').dataset.n){$('#lg').dataset.n=S.log.length;$('#lg').innerHTML=S.log.slice().reverse().map(l=>`<div class="${l.k==='bad'?'bad':l.k==='ok'?'ok':''}"><em>${nf(l.t,0)} min</em>${esc(l.m)}</div>`).join('')}
+}
+function liveFrame(dt){
+ const p=S.ph;
+ if(!S.paused&&!p.ext){let sim=dt*S.spd*.5;while(sim>0){const d=Math.min(.05,sim);step(d);sim-=d}}
+ monStep(live,dt,liveState());
+ numT+=dt;if(numT>.3){numT=0;if(!S.gq)updUI(false);else{const n=$('#nums');if(n)n.innerHTML=numsHtml(liveState(),C().lim.hr)}}
+ if(p.t-(S.tr.length?S.tr[S.tr.length-1].t:-1)>=1)S.tr.push({t:Math.round(p.t),map:Math.round(p.map),hr:Math.round(p.hr),spo2:Math.round(p.spo2),co2:Math.round(p.etco2),D:+p.D.toFixed(2),temp:+p.temp.toFixed(1)});
+}
+function doExt(){
+ const p=S.ph;if(p.ext)return;
+ p.ext=true;p.extD=p.D;
+ if(p.D>=.6)log('Extubação antes do retorno da deglutição: risco de obstrução e aspiração.','bad');
+ else if(p.D<.2)log('Extubação tardia: paciente já mastigava a sonda.','bad');
+ else log('Extubação com reflexo de deglutição presente.','ok');
+ setTimeout(()=>go(8),400);
+}
+
+/* ---------- pontuação ---------- */
+function score(){
+ const c=C(),p=S.ph,st=p.st,I=S.ind,R=[];
+ const ck=CHK.filter(x=>S.chk[x.k]===(x.ok?'ok':'fx')).length;
+ R.push({n:'Checagem do aparelho',m:12,v:Math.round(12*ck/CHK.length),o:`${ck} de ${CHK.length} itens corretos.`});
+ const ev=evScore(VC(),S.sev);
+ R.push({n:'Avaliação pré-anestésica',m:8,v:Math.round(2*ev.seen/EXI.length+(ev.asaOk?4:ev.asaClass?2:0)+2*ev.rf),o:`Exame de ${ev.seen} de ${EXI.length} itens; ${ev.asaOk?'ASA correta':'ASA incorreta (esperado ASA '+VC().asa+')'}; ${ev.hit} de ${VC().need.length} riscos essenciais.`});
+ let mp=13,mo=[];const sel=DR.filter(d=>S.mpa.sel[d.k]);
+ if(!sel.some(d=>d.op)){mp-=5;mo.push('sem opioide')}
+ sel.forEach(d=>{if(!doseOk(d)){mp-=3;mo.push(d.n.split(' ')[0]+' com dose fora da faixa')}const cv=+S.mpa.dose[d.k]*c.kg/d.conc;if(Math.abs(+S.mpa.vol[d.k]-cv)>Math.max(cv*.1,.011)){mp-=2;mo.push('volume de '+d.n.split(' ')[0]+' errado')}});
+ if(S.mpa.sel.ace&&S.mpa.sel.dex){mp-=2;mo.push('acepromazina e dexmedetomidina juntas')}
+ R.push({n:'Medicação pré-anestésica',m:13,v:Math.max(0,mp),o:mo.length?'Pontos a rever: '+mo.join('; ')+'.':'Protocolo adequado, doses e volumes corretos.'});
+ let id=9,io=[];if(I.rapid){id-=6;io.push('bolus rápido causou apneia e hipotensão')}if(di()>1.6&&!I.rapid){id-=3;io.push('dose total excessiva')}
+ R.push({n:'Indução',m:9,v:Math.max(0,id),o:io.length?io.join('; ')+'.':`Propofol a efeito: ${nf(I.mg,1)} mg/kg.`});
+ let it=9,to=[];const tb=+I.tube;if(tb<c.tube[0]||tb>c.tube[1]){it-=3;to.push('sonda de tamanho inadequado')}if(I.tries>0){it-=2*Math.min(I.tries,2);to.push(I.tries+' tentativa(s) sem sucesso')}if(I.conf!=='cap'){it-=2;to.push('confirmação sem capnografia')}if(I.cuff!=='20'){it-=2;to.push('balonete inadequado')}
+ R.push({n:'Intubação',m:9,v:Math.max(0,it),o:to.length?to.join('; ')+'.':'Sonda certa, confirmação por capnografia e balonete bem ajustado.'});
+ let cs=9,co=[];if(S.m.circ!==c.circ){cs-=4;co.push('circuito inadequado para o porte')}if(+S.m.bag!==c.bag){cs-=2;co.push(`balão ideal de ${nf(c.bag,1)} L`)}const fl=+S.m.flow;if(fl<c.flow[0]||fl>c.flow[1]){cs-=2;co.push(`fluxo inicial fora de ${nf(c.flow[0],1)} a ${nf(c.flow[1],1)} L/min`)}if(+S.m.fl!==c.fl&&!(+S.m.fl>=3&&+S.m.fl<=5)){cs-=1;co.push(`taxa de fluido ideal de ${c.fl} mL/kg/h`)}
+ R.push({n:'Montagem do circuito',m:9,v:Math.max(0,cs),o:co.length?co.join('; ')+'.':'Circuito, balão, fluxo e fluido adequados.'});
+ const pct=st.tot?st.tgt/st.tot:0;let mn=Math.round(16*pct),mo2=[`${Math.round(pct*100)}% do tempo no plano cirúrgico`];
+ if(st.gn>=2){mn+=Math.round(4*st.gok/st.gn);mo2.push(`plano de Guedel classificado ${st.gn} vezes, ${st.gok} certas`)}else mo2.push('classifique o plano de Guedel ao menos duas vezes');
+ if(st.hypo>0){mn-=Math.min(5,Math.round(st.hypo));mo2.push(nf(st.hypo,0)+' min com PAM abaixo de 60')}
+ if(st.hypox>0){mn-=Math.min(5,Math.round(st.hypox));mo2.push(nf(st.hypox,0)+' min com SpO₂ abaixo de 92%')}
+ if(st.hyperc>0){mn-=Math.min(3,Math.round(st.hyperc/2));mo2.push(nf(st.hyperc,0)+' min com EtCO₂ acima de 55')}
+ if(st.mov){mn-=2*st.mov;mo2.push(st.mov+' movimento(s) durante estímulo')}
+ if(st.baro){mn-=3;mo2.push('pressão excessiva no circuito')}
+ R.push({n:'Manutenção',m:20,v:cl(mn,0,20),o:mo2.join('; ')+'.'});
+ const it2=[],io2=[];
+ const resp=(T,F,lbl,lim)=>{if(T<0)return;const d=F<0?null:F-T;it2.push(d==null?0:d<=lim?1:d<=lim*2.5?.5:.2);io2.push(d==null?`${lbl}: sem resposta`:`${lbl}: resolvido em ${nf(d,0)} min`)};
+ resp(st.obstT,st.obstFix,'obstrução da sonda',3);resp(st.discT,st.discFix,'desconexão do circuito',2);resp(st.o2T,st.o2fix,'falta de O₂',2);
+ if(!p.apl||st.aplfix>=0)resp(0,st.aplfix,'válvula APL fechada',2);
+ resp(st.bleedT,st.bleedFix,'hemorragia (bolus)',5);
+ const ivs=it2.length?Math.round(10*it2.reduce((a,b)=>a+b,0)/it2.length):10;
+ R.push({n:'Intercorrências',m:10,v:ivs,o:io2.length?io2.join('; ')+'.':'Nenhuma intercorrência de equipamento.'});
+ let rc=5,ro=[];if(p.extD>=.6){rc-=3;ro.push('extubação precoce')}else if(p.extD<.2){rc-=1;ro.push('extubação tardia')}if(p.vapOffT<0&&p.vap>0){rc-=1;ro.push('vaporizador ainda aberto')}if(st.tmin<37){rc-=st.tmin<36?2:1;ro.push('temperatura mínima de '+nf(st.tmin,1)+' °C')}
+ rc=Math.max(0,rc);
+ if(S.pos&&S.pos.done){const [pp,tp]=posCase(),ev=tpEval(pp,tp,S.pos,p.temp);rc+=(ev.scOk?2:0)+Math.round(ev.af*3);ro.push(`pós-anestésico: escore de dor ${ev.scOk?'correto':'incorreto (esperado '+ev.tot+')'}, ${ev.hit} de ${ev.req} condutas essenciais`+(ev.wrong?`, ${ev.wrong} inadequada(s)`:''))}
+ R.push({n:'Recuperação',m:10,v:Math.min(10,rc),o:ro.length?ro.join('; ')+'.':'Recuperação conduzida corretamente.'});
+ return R;
+}
+function posCase(){return S.c==='gato'?[RCP[1],RCP[1].tp[1]]:[RCP[0],RCP[0].tp[1]]}
+function stPos(){
+ if(!S.pos)S.pos=tpNew();
+ const [p,tp]=posCase();
+ return `<div><h2>Avaliação pós-anestésica</h2><p class="lead">${C().tit} acordado na sala de recuperação. Avalie temperatura, parâmetros e dor com a escala da espécie e decida as condutas. A temperatura mostrada é a do fim da sua anestesia.</p></div>`+tpHtml(p,tp,S.pos,S.ph?S.ph.temp:null,'pos-')+(S.pos.done?`<div class="row"><button class="btn p" type="button" data-act="pos-fin">Ver o relatório do caso</button></div>`:'');
+}
+function stRep(){
+ const R=S.rep||[],tot=R.reduce((a,r)=>a+r.v,0);
+ return `<div class="two" style="align-items:center"><div><h2>Relatório do caso</h2><p class="lead">${C().tit} · ${C().proc}</p><div class="big">${tot}<span style="font-size:.4em"> / 100</span></div></div>
+ <div class="bars">${R.map(r=>`<div class="bar"><span>${r.n}</span><span class="tr"><i style="width:${r.v/r.m*100}%;${r.v/r.m<.6?'background:var(--ac)':''}"></i></span><b>${r.v}/${r.m}</b></div>`).join('')}</div></div>
+ <div><h3>Ficha anestésica</h3><p class="note">PAM (vermelho) e FC (verde) a cada minuto; a faixa clara marca PAM abaixo de 60 mmHg.</p><svg id="rc" role="img" aria-label="Tendência de pressão arterial média e frequência cardíaca"></svg></div>
+ <div class="two"><div><h3>Comentários</h3><div class="tw"><table class="stack"><thead><tr><th>Etapa</th><th>Observação</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td><td>${esc(r.o)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div><h3>Registro do caso</h3><div class="log" style="max-height:420px">${S.log.map(l=>`<div class="${l.k==='bad'?'bad':l.k==='ok'?'ok':''}"><em>${nf(l.t,0)} min</em>${esc(l.m)}</div>`).join('')}</div></div></div>
+ <div class="row"><button class="btn p" data-act="again" type="button">Repetir este caso</button><button class="btn" data-act="other" type="button">Escolher outro caso</button><button class="btn" data-act="copy" type="button">Copiar relatório</button><span class="note" id="cpm"></span></div>`;
+}
+function drawRep(){
+ const svg=$('#rc');if(!svg)return;
+ const draw=()=>{
+  const w=svg.clientWidth,h=svg.clientHeight,T=S.tr;if(!T.length||!w)return;
+  const L=40,Rr=12,Tp=12,B=26,tm=Math.max(...T.map(x=>x.t),1),ymax=Math.max(180,...T.map(x=>x.hr+10));
+  const X=t=>L+(w-L-Rr)*t/tm,Y=v=>Tp+(h-Tp-B)*(1-v/ymax);
+  const line=(k,col)=>`<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${T.map(x=>X(x.t).toFixed(1)+','+Y(x[k]).toFixed(1)).join(' ')}"/>`;
+  let g=`<rect x="${L}" y="${Y(60)}" width="${w-L-Rr}" height="${Y(0)-Y(60)}" fill="var(--ac)" opacity=".1"/>`;
+  for(let v=0;v<=ymax;v+=40)g+=`<line x1="${L}" x2="${w-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`;
+  const stp=tm>40?10:5;for(let t=0;t<=tm;t+=stp)g+=`<text x="${X(t)}" y="${h-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${t} min</text>`;
+  g+=line('map','#d9442c')+line('hr','#0a9a6e');
+  svg.innerHTML=g;
+ };
+ const ro=new ResizeObserver(draw);ro.observe(svg);draw();
+}
+function repText(){
+ const R=S.rep||[];return `Relatório: ${C().tit}, ${C().proc}\nPontuação: ${R.reduce((a,r)=>a+r.v,0)}/100\n`+R.map(r=>`- ${r.n}: ${r.v}/${r.m}. ${r.o}`).join('\n')+'\n\nRegistro:\n'+S.log.map(l=>`${nf(l.t,0)} min: ${l.m}`).join('\n');
+}
+
+/* ---------- ações da simulação ---------- */
+stage.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,c=S.c?C():null;
+ if(a==='case'){S=Object.assign(fresh(S.v),{eq:S.eq,ev:S.ev,gd:S.gd,ic:S.ic});S.c=b.dataset.c;go(1)}
+ else if(a==='go')go(+b.dataset.n);
+ else if(a==='chkdone'){S.chkOk=true;renderSim()}
+ else if(a==='ev-see'){S.sev.seen[b.dataset.k]=true;renderSim()}
+ else if(a==='asadone'){S.sev.done=true;renderSim()}
+ else if(a==='mpadone'){S.mpa.done=true;renderSim()}
+ else if(a==='prop'){S.ind.mg+=1;const x=di();S.ind.msg=x>1.6?'Sinais de sobredose relativa: a dose passou do necessário.':x>=.9?'Plano 1 do estágio III: adequado para intubar.':x>=.45?'Estágio II: pode haver excitação. Continue a efeito.':'';renderSim()}
+ else if(a==='propfast'){S.ind.mg+=6;S.ind.rapid=true;S.ind.msg='Bolus rápido: apneia e queda de pressão. Intube e ventile; na próxima vez, aplique a efeito.';renderSim()}
+ else if(a==='ventind'){S.ind.msg='Paciente intubado às pressas e ventilado com O₂. Escolha a sonda para registrar o procedimento.';go(5)}
+ else if(a==='intub'){
+  const I=S.ind,t=+I.tube,x=di();
+  if(x<.85&&!I.rapid){I.tries++;I.msg='Tosse e deglutição ao tocar a laringe: plano insuficiente. Volte à indução e aplique mais propofol.';log('Tentativa de intubação em plano superficial.','bad')}
+  else if(c.id==='gato'&&!I.lido){I.tries++;I.msg='Laringoespasmo ao tocar a laringe. Em gatos, aplique lidocaína tópica nas aritenoides e aguarde antes de intubar.';log('Laringoespasmo na intubação.','bad')}
+  else if(t>c.tube[1]+.6){I.tries++;I.msg='A sonda não passa pela laringe sem forçar. Escolha um tamanho menor.';log('Sonda grande demais.','bad')}
+  else{I.intub=true;I.msg=t<c.tube[0]?'Intubado, mas a sonda é fina: mais resistência ao fluxo e balonete mais difícil de vedar.':'Sonda passou pela rima glótica sem resistência.';log('Intubação com sonda '+nf(t,1)+' mm.',t<c.tube[0]?'bad':'ok')}
+  renderSim();
+ }
+ else if(a==='start'){go(7)}
+ else if(a==='rc-done'&&S.st===8){S.pos.done=true;renderSim()}
+ else if(a==='pos-fin'){S.rep=score();go(9)}
+ else if(S.st===7&&S.ph){
+  const p=S.ph,st=p.st;
+  if(a==='run'){S.paused=!S.paused}
+  else if(a==='spd'){S.spd=+b.dataset.s}
+  else if(a==='bolus'){p.bol+=9;if(p.bleed>0){p.bleed=Math.max(0,p.bleed-12);if(st.bleedFix<0)st.bleedFix=p.t}st.bolus++;log(`Bolus de cristaloide ${c.bol} mL/kg (${c.bol*c.kg} mL).`,'ok')}
+  else if(a==='atro'){p.atro=20;st.atro++;log('Atropina 0,02 mg/kg IV.',p.dex?'':'ok');if(p.dex&&p.t<30)log('Com dexmedetomidina recente, o anticolinérgico pode causar taquicardia e hipertensão; avalie a causa da bradicardia antes.','')}
+  else if(a==='lido2'){p.lido=15;log(c.id==='gato'?'Lidocaína sem vasoconstritor 0,25 mg/kg IV lenta.':'Lidocaína sem vasoconstritor 2 mg/kg IV lenta.',p.ecg==='vpc'?'ok':'');if(p.ecg!=='vpc')log('Sem arritmia ventricular no momento: lidocaína não estava indicada.','bad')}
+  else if(a==='vent'){p.vent=3;st.vent++;log('Ventilação manual por 3 min (pico de '+(c.id==='gato'?'12':'18')+' cmH₂O).','ok')}
+  else if(a==='manta'){p.manta=!p.manta;log(p.manta?'Manta térmica ligada.':'Manta térmica desligada.')}
+  else if(a==='sonda'){if(p.obst){p.obst=false;st.obstFix=p.t;log('Sonda dobrada e com secreção: reposicionada e aspirada. Capnograma normalizado.','ok');setAlert('Sonda desobstruída.')}else log('Sonda verificada: posição e luz sem alteração.')}
+  else if(a==='recon'){if(p.disc){p.disc=false;st.discFix=p.t;log('Peça Y desconectada da sonda: reconectada.','ok');setAlert('Circuito reconectado.')}else log('Conexões verificadas: sem alteração.')}
+  else if(a==='aplopen'){p.apl=true;st.aplfix=p.t;log('Válvula APL aberta: pressão do circuito normalizada.','ok');setAlert('Válvula APL aberta.')}
+  else if(a==='o2'){p.o2=true;st.o2fix=p.t;log('Cilindro trocado: fluxo de O₂ restabelecido.','ok');setAlert('Fluxo de O₂ restabelecido.')}
+  else if(a==='calx'){p.calAck=true;p.flow=Math.max(p.flow,2);$('#c-flow').value=p.flow;log('Fluxo aumentado para reduzir a reinalação de CO₂; cal a trocar no fim.','ok')}
+  else if(a==='gq'){S.gq=!S.gq}
+  else if(a==='gpick'){const g=+b.dataset.i,r=gIdx(p.D),near=GB.some(x=>Math.abs(p.D-x)<.08);const ok=g===r||near&&Math.abs(g-r)===1;st.gn++;if(ok)st.gok++;S.gq=false;log(`Plano classificado como ${GD[g].n}: ${ok?'correto':'o paciente estava em '+GD[r].n}.`,ok?'ok':'bad');setAlert(ok?`Correto: ${GD[r].n}, ${GD[r].s.toLowerCase()}.`:`O paciente está em ${GD[r].n} (${GD[r].s.toLowerCase()}). Compare olho, reflexos e respiração.`)}
+  else if(a==='ext'){doExt();return}
+  updUI(true);
+ }
+ else if(a==='again'){const cc=S.c;S=Object.assign(fresh(S.v),{eq:S.eq,ev:S.ev,gd:S.gd,ic:S.ic});S.c=cc;go(1)}
+ else if(a==='other'){S=Object.assign(fresh(S.v),{eq:S.eq,ev:S.ev,gd:S.gd,ic:S.ic});go(0)}
+ else if(a==='copy'){navigator.clipboard.writeText(repText()).then(()=>{$('#cpm').textContent='Relatório copiado.'},()=>{$('#cpm').textContent='Não foi possível copiar neste navegador.'})}
+});
+stage.addEventListener('change',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='ck'){S.chk[b.dataset.k]=b.value;renderSim()}
+ else if(a.startsWith('ev-')){if(evAct(a,b,S.sev))renderSim()}
+ else if(a.startsWith('rc-')&&S.st===8){if(rcAct(a,b,S.pos))renderSim()}
+ else if(a==='msel'){S.mpa.sel[b.dataset.k]=b.checked;renderSim()}
+ else if(a==='tube'){S.ind.tube=b.value;S.ind.msg='';renderSim()}
+ else if(a==='lido'){S.ind.lido=b.checked;if(b.checked)log('Lidocaína tópica na laringe.','ok')}
+ else if(a==='conf'){S.ind.conf=b.value;renderSim()}
+ else if(a==='cuff'){S.ind.cuff=b.value;renderSim()}
+ else if(a==='m'&&(b.tagName==='SELECT'||b.type==='radio')){S.m[b.dataset.f]=b.value;renderSim()}
+ else if(a==='hint'){S.hint=b.checked;updUI(false)}
+ if(S.ph&&S.st===7){
+  if(b.id==='c-vap'&&!S.ph.rec)log('Vaporizador ajustado para '+nf(S.ph.vap,2)+'%.');
+  if(b.id==='c-vap'&&S.ph.rec&&S.ph.vap===0)log('Vaporizador fechado.');
+  if(b.id==='c-flow')log('Fluxo de O₂ ajustado para '+nf(S.ph.flow,1)+' L/min.');
+  if(b.id==='c-fl')log('Fluido ajustado para '+S.ph.fl+' mL/kg/h.');
+ }
+});
+stage.addEventListener('input',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='mdose')S.mpa.dose[b.dataset.k]=b.value;
+ else if(a==='mvol')S.mpa.vol[b.dataset.k]=b.value;
+ else if(a==='m'){S.m[b.dataset.f]=b.value;const s=stage.querySelector('[data-act=start]');const m=S.m;if(s)s.disabled=!(m.circ&&m.bag&&m.flow&&m.vap!==''&&m.fl!=='')}
+ else if(S.ph&&(a==='cv'||a==='cf'||a==='cfl')){
+  const p=S.ph,v=+b.value;
+  if(a==='cv')p.vap=v;if(a==='cf')p.flow=v;if(a==='cfl')p.fl=v;
+  updUI(false);
+ }
+});
+
+/* ---------- laço de animação ---------- */
+let lastT=performance.now();
+function loop(now){
+ const dt=Math.min(.1,Math.max(0,(now-lastT)/1000));lastT=now;
+ try{
+  if(S.v==='simulacao'&&S.st===7&&S.ph&&live&&live.cv.isConnected)liveFrame(dt);
+  if(S.v==='monitor'&&icm&&icm.cv.isConnected){const x=IC.find(y=>y.k===S.ic.k);if(x)monStep(icm,dt,x.s)}
+ }catch(err){console.error(err)}
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- início ---------- */
+function start(d){
+ if(d&&d.S){S=Object.assign(fresh(),d.S);S.paused=true}
+ showEq(S.eq||'vap');renderQz();
+ if(!location.hash&&S.v&&S.v!=='equipamentos')location.hash=S.v;
+ route();
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
